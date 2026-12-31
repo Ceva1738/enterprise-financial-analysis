@@ -54,7 +54,7 @@ Diagrams: [`docs/architecture.md`](docs/architecture.md).
 4. **Standardize** (`pipeline/transform.py`): parse ISO and US dates, roll dates to month end, normalize labels and codes.
 5. **Validate rows**: check dates, codes, regions, amounts, and duplicate keys. Failing rows go to the rejects file with every reason.
 6. **Build the star**: dimensions with surrogate keys, facts at fiscal-month grain.
-7. **Load** (`pipeline/load.py`): rebuild the schema and reload in one transaction. Re-runs replace data.
+7. **Load** (`pipeline/load.py`): refresh project tables and views in one transaction. Re-runs replace data; the loader only permits the dedicated project database names and refuses cascading drops.
 
 Injected issues and their handling are documented in [`docs/data_dictionary.md`](docs/data_dictionary.md).
 
@@ -99,12 +99,12 @@ python -m pytest -v
 
 | Suite | Tests | Needs PostgreSQL | What it covers |
 |---|---|---|---|
-| Unit | 27 | No | Data generation, validation rules, standardization, dimension and fact building, variance and profit helpers |
+| Unit | 31 | No | Data generation, validation rules, standardization, dimension and fact building, variance and profit helpers |
 | Pipeline integration | 7 | Yes | Rejection counts match injected issues, dimension counts, database totals reconcile, repeatable runs, variance sign convention, every analysis query runs |
 | Reconciliation | 7 | Partly (3) | Independent recomputation from raw CSVs for annual P&L, budget totals, and favorable variance, within $0.05 |
-| Power BI project | 66 | No | Every JSON file parses, every visual field and DAX reference resolves, theme contrast meets WCAG AA, generator output is reproducible |
+| Power BI project | 68 | No | Every JSON file parses, every visual field and DAX reference resolves, theme contrast meets WCAG AA, generator output is reproducible |
 
-With `DATABASE_URL` set, all 107 tests run. Without it, 97 run and 10 database tests are skipped.
+With `DATABASE_URL` set, all 113 tests run. Without it, 103 run and 10 database tests are skipped. The prior verified release passed 107 tests; see [current CI](https://github.com/Ceva1738/enterprise-financial-analysis/actions) for the added review checks.
 
 **CI.** `.github/workflows/ci.yml` runs the test suite and the pipeline against a PostgreSQL 16 service container on every push and pull request. The workflow passed on its first GitHub runs.
 
@@ -114,13 +114,15 @@ With `DATABASE_URL` set, all 107 tests run. Without it, 97 run and 10 database t
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-createdb finance_portfolio          # or create it in your PostgreSQL tool
+createdb finance_portfolio          # NEW dedicated database; never use a shared/production DB
 cp .env.example .env               # then set your own password in .env
 set -a; source .env; set +a        # load DATABASE_URL into the shell
 
 python -m pipeline.run_pipeline    # load the warehouse
 python -m pytest -v                # run the tests
 ```
+
+**Safety:** Full refresh replaces the project tables and views inside the dedicated database. Only finance_portfolio or finance_portfolio_test is allowed; unexpected dependent objects cause a rollback rather than cascading deletion.
 
 Optional: `python -m pipeline.generate_data` regenerates the synthetic extracts, and `python powerbi/build_pbip.py` regenerates the Power BI project.
 
@@ -131,7 +133,7 @@ Step-by-step instructions, troubleshooting, and reproduction notes: [`docs/techn
 - Data is synthetic, monthly, and covers three fiscal years in one currency.
 - The warehouse is reloaded in full on each run. This is deliberate at this volume.
 - Business-unit margins exclude corporate shared costs, which are reported at company level.
-- The Power BI project has not been opened in Power BI Desktop. Conditional formatting and button navigation are not yet applied.
+- The Power BI project has not been opened in Power BI Desktop. Variance table color rules are authored but require native rendering verification; button navigation remains deferred.
 
 Full list: [`docs/limitations_and_backlog.md`](docs/limitations_and_backlog.md).
 
@@ -160,8 +162,8 @@ Incremental loading, a reject-review workflow, a clearly labeled simple forecast
 | Python ETL, validation, and rejects handling | Complete and tested |
 | PostgreSQL schema, views, and analysis queries | Complete and tested against PostgreSQL 16 |
 | Independent reconciliation | Complete. Matches the raw recomputation within $0.05. |
-| Automated tests | 107 tests. 97 pass without a database; all 107 pass against PostgreSQL 16. |
+| Automated tests | 113 checks in the reviewed suite; [current CI](https://github.com/Ceva1738/enterprise-financial-analysis/actions). |
 | GitHub Actions workflow | Passing on GitHub. |
 | Power BI semantic model, DAX measures, theme | Generated and statically validated. Not opened in Power BI Desktop. |
 | Power BI report pages | Generated (4 pages). Not opened or visually checked in Power BI Desktop. |
-| Documentation and portfolio materials | Complete. Portfolio site not updated from this build. |
+| Documentation and portfolio materials | Complete; [portfolio project listing](https://ceva1738.github.io/#work) published. |

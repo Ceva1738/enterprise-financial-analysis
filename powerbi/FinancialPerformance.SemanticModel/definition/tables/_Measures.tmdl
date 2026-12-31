@@ -2,19 +2,19 @@ table _Measures
 	lineageTag: efade1d2-7294-50c4-a302-d9b950618d68
 
 	/// Actual revenue for the current filter context.
-	measure 'Total Revenue' = CALCULATE(SUM(fact_actuals[amount]), dim_account[account_category] = "Revenue")
+	measure 'Total Revenue' = CALCULATE(SUM(fact_actuals[amount]), KEEPFILTERS(dim_account[account_category] = "Revenue"))
 		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
 		displayFolder: Profitability
 		lineageTag: a9658102-5dfe-5a69-bb63-400b429fce05
 
 	/// Actual cost of goods sold (materials and direct labor).
-	measure 'Cost of Goods Sold' = CALCULATE(SUM(fact_actuals[amount]), dim_account[account_category] = "Cost of Goods Sold")
+	measure 'Cost of Goods Sold' = CALCULATE(SUM(fact_actuals[amount]), KEEPFILTERS(dim_account[account_category] = "Cost of Goods Sold"))
 		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
 		displayFolder: Profitability
 		lineageTag: 792ef54a-5f65-560b-b893-51879f58a246
 
 	/// Actual operating expenses (salaries, marketing, software, facilities, travel).
-	measure 'Operating Expenses' = CALCULATE(SUM(fact_actuals[amount]), dim_account[account_category] = "Operating Expense")
+	measure 'Operating Expenses' = CALCULATE(SUM(fact_actuals[amount]), KEEPFILTERS(dim_account[account_category] = "Operating Expense"))
 		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
 		displayFolder: Profitability
 		lineageTag: 64b2e9c2-3cf1-5aa0-8a0b-53bf05cd1e15
@@ -50,13 +50,13 @@ table _Measures
 		lineageTag: 46e95dbe-2818-513d-b94a-2e87444042bc
 
 	/// Budgeted revenue for the current filter context.
-	measure 'Revenue Budget' = CALCULATE(SUM(fact_budget[budget_amount]), dim_account[account_category] = "Revenue")
+	measure 'Revenue Budget' = CALCULATE(SUM(fact_budget[budget_amount]), KEEPFILTERS(dim_account[account_category] = "Revenue"))
 		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
 		displayFolder: Budget
 		lineageTag: 68122f3d-1e36-52fd-b2a8-118208c0e953
 
 	/// Budgeted cost of goods sold plus operating expenses.
-	measure 'Expense Budget' = CALCULATE(SUM(fact_budget[budget_amount]), dim_account[account_category] <> "Revenue")
+	measure 'Expense Budget' = CALCULATE(SUM(fact_budget[budget_amount]), KEEPFILTERS(dim_account[account_category] <> "Revenue"))
 		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
 		displayFolder: Budget
 		lineageTag: ec4f0129-71c9-53b9-847e-730f81366d0f
@@ -86,13 +86,13 @@ table _Measures
 		lineageTag: 1453b7cb-a7a2-5513-a875-0709ead86c08
 
 	/// Revenue from the start of the fiscal year to the latest selected month. Requires a single fiscal year in context.
-	measure 'Revenue YTD' = VAR LatestPeriod = MAX(dim_date[fiscal_period]) RETURN IF(HASONEVALUE(dim_date[fiscal_year]), CALCULATE([Total Revenue], REMOVEFILTERS(dim_date[fiscal_period]), dim_date[fiscal_period] <= LatestPeriod))
+	measure 'Revenue YTD' = VAR CurrentYear = SELECTEDVALUE(dim_date[fiscal_year]) VAR LatestPeriod = MAX(dim_date[fiscal_period]) RETURN IF(HASONEVALUE(dim_date[fiscal_year]), CALCULATE([Total Revenue], REMOVEFILTERS(dim_date), dim_date[fiscal_year] = CurrentYear, dim_date[fiscal_period] <= LatestPeriod))
 		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
 		displayFolder: Time Intelligence
 		lineageTag: c3caabf9-2b36-5645-bde9-91eede68332f
 
 	/// Revenue for the same period in the previous fiscal year. Blank unless a single fiscal year is in context.
-	measure 'Prior Year Revenue' = VAR PriorYear = MAX(dim_date[fiscal_year]) - 1 RETURN IF(HASONEVALUE(dim_date[fiscal_year]), CALCULATE([Total Revenue], REMOVEFILTERS(dim_date[fiscal_year]), dim_date[fiscal_year] = PriorYear))
+	measure 'Prior Year Revenue' = VAR PriorYear = MAX(dim_date[fiscal_year]) - 1 VAR SelectedPeriods = VALUES(dim_date[fiscal_period]) RETURN IF(HASONEVALUE(dim_date[fiscal_year]), CALCULATE([Total Revenue], REMOVEFILTERS(dim_date), dim_date[fiscal_year] = PriorYear, SelectedPeriods))
 		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
 		displayFolder: Time Intelligence
 		lineageTag: ec44949f-b02d-57fe-90d7-86dd3f5a15a0
@@ -104,7 +104,7 @@ table _Measures
 		lineageTag: aaaff85d-e1dc-5659-9952-a1c943d552e1
 
 	/// Total expenses for the same period in the previous fiscal year.
-	measure 'Prior Year Expenses' = VAR PriorYear = MAX(dim_date[fiscal_year]) - 1 RETURN IF(HASONEVALUE(dim_date[fiscal_year]), CALCULATE([Total Expenses], REMOVEFILTERS(dim_date[fiscal_year]), dim_date[fiscal_year] = PriorYear))
+	measure 'Prior Year Expenses' = VAR PriorYear = MAX(dim_date[fiscal_year]) - 1 VAR SelectedPeriods = VALUES(dim_date[fiscal_period]) RETURN IF(HASONEVALUE(dim_date[fiscal_year]), CALCULATE([Total Expenses], REMOVEFILTERS(dim_date), dim_date[fiscal_year] = PriorYear, SelectedPeriods))
 		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
 		displayFolder: Time Intelligence
 		lineageTag: 3db3d2b5-2b62-5ac0-9606-e0c95d878bd5

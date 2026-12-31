@@ -120,11 +120,11 @@ COGS_FILTER = 'dim_account[account_category] = "Cost of Goods Sold"'
 OPEX_FILTER = 'dim_account[account_category] = "Operating Expense"'
 
 MEASURES = [
-    ("Total Revenue", f"CALCULATE(SUM(fact_actuals[amount]), {REVENUE_FILTER})",
+    ("Total Revenue", f"CALCULATE(SUM(fact_actuals[amount]), KEEPFILTERS({REVENUE_FILTER}))",
      FMT_CURRENCY_M, "Profitability", "Actual revenue for the current filter context."),
-    ("Cost of Goods Sold", f"CALCULATE(SUM(fact_actuals[amount]), {COGS_FILTER})",
+    ("Cost of Goods Sold", f"CALCULATE(SUM(fact_actuals[amount]), KEEPFILTERS({COGS_FILTER}))",
      FMT_CURRENCY_M, "Profitability", "Actual cost of goods sold (materials and direct labor)."),
-    ("Operating Expenses", f"CALCULATE(SUM(fact_actuals[amount]), {OPEX_FILTER})",
+    ("Operating Expenses", f"CALCULATE(SUM(fact_actuals[amount]), KEEPFILTERS({OPEX_FILTER}))",
      FMT_CURRENCY_M, "Profitability", "Actual operating expenses (salaries, marketing, software, facilities, travel)."),
     ("Total Expenses", "[Cost of Goods Sold] + [Operating Expenses]",
      FMT_CURRENCY_M, "Profitability", "Actual expenditure: cost of goods sold plus operating expenses. Used as the actual side of budget comparisons."),
@@ -136,9 +136,9 @@ MEASURES = [
      FMT_PERCENT, "Profitability", "Gross profit as a share of revenue. Blank when there is no revenue."),
     ("Operating Margin %", "DIVIDE([Operating Profit], [Total Revenue])",
      FMT_PERCENT, "Profitability", "Operating profit as a share of revenue. Blank when there is no revenue."),
-    ("Revenue Budget", 'CALCULATE(SUM(fact_budget[budget_amount]), dim_account[account_category] = "Revenue")',
+    ("Revenue Budget", 'CALCULATE(SUM(fact_budget[budget_amount]), KEEPFILTERS(dim_account[account_category] = "Revenue"))',
      FMT_CURRENCY_M, "Budget", "Budgeted revenue for the current filter context."),
-    ("Expense Budget", 'CALCULATE(SUM(fact_budget[budget_amount]), dim_account[account_category] <> "Revenue")',
+    ("Expense Budget", 'CALCULATE(SUM(fact_budget[budget_amount]), KEEPFILTERS(dim_account[account_category] <> "Revenue"))',
      FMT_CURRENCY_M, "Budget", "Budgeted cost of goods sold plus operating expenses."),
     ("Expense Budget Variance", "[Expense Budget] - [Total Expenses]",
      FMT_CURRENCY_M, "Budget", "Budget minus actual expenditure. Positive is favorable (spent less than planned)."),
@@ -149,22 +149,22 @@ MEASURES = [
     ("Revenue Attainment %", "DIVIDE([Total Revenue], [Revenue Budget])",
      FMT_PERCENT, "Budget", "Actual revenue as a share of the revenue budget. Above 100% means the target was met."),
     ("Revenue YTD", (
-        "VAR LatestPeriod = MAX(dim_date[fiscal_period]) "
+        "VAR CurrentYear = SELECTEDVALUE(dim_date[fiscal_year]) VAR LatestPeriod = MAX(dim_date[fiscal_period]) "
         "RETURN IF(HASONEVALUE(dim_date[fiscal_year]), "
-        "CALCULATE([Total Revenue], REMOVEFILTERS(dim_date[fiscal_period]), "
+        "CALCULATE([Total Revenue], REMOVEFILTERS(dim_date), dim_date[fiscal_year] = CurrentYear, "
         "dim_date[fiscal_period] <= LatestPeriod))"),
      FMT_CURRENCY_M, "Time Intelligence", "Revenue from the start of the fiscal year to the latest selected month. Requires a single fiscal year in context."),
     ("Prior Year Revenue", (
-        "VAR PriorYear = MAX(dim_date[fiscal_year]) - 1 "
+        "VAR PriorYear = MAX(dim_date[fiscal_year]) - 1 VAR SelectedPeriods = VALUES(dim_date[fiscal_period]) "
         "RETURN IF(HASONEVALUE(dim_date[fiscal_year]), "
-        "CALCULATE([Total Revenue], REMOVEFILTERS(dim_date[fiscal_year]), dim_date[fiscal_year] = PriorYear))"),
+        "CALCULATE([Total Revenue], REMOVEFILTERS(dim_date), dim_date[fiscal_year] = PriorYear, SelectedPeriods))"),
      FMT_CURRENCY_M, "Time Intelligence", "Revenue for the same period in the previous fiscal year. Blank unless a single fiscal year is in context."),
     ("Revenue YoY Growth %", "DIVIDE([Total Revenue] - [Prior Year Revenue], [Prior Year Revenue])",
      FMT_PERCENT, "Time Intelligence", "Year-over-year revenue growth against the prior fiscal year."),
     ("Prior Year Expenses", (
-        "VAR PriorYear = MAX(dim_date[fiscal_year]) - 1 "
+        "VAR PriorYear = MAX(dim_date[fiscal_year]) - 1 VAR SelectedPeriods = VALUES(dim_date[fiscal_period]) "
         "RETURN IF(HASONEVALUE(dim_date[fiscal_year]), "
-        "CALCULATE([Total Expenses], REMOVEFILTERS(dim_date[fiscal_year]), dim_date[fiscal_year] = PriorYear))"),
+        "CALCULATE([Total Expenses], REMOVEFILTERS(dim_date), dim_date[fiscal_year] = PriorYear, SelectedPeriods))"),
      FMT_CURRENCY_M, "Time Intelligence", "Total expenses for the same period in the previous fiscal year."),
     ("Expense YoY Growth %", "DIVIDE([Total Expenses] - [Prior Year Expenses], [Prior Year Expenses])",
      FMT_PERCENT, "Time Intelligence", "Year-over-year expense growth against the prior fiscal year. Positive means spending rose."),
@@ -509,6 +509,28 @@ def visual_json(index: int, spec: dict) -> dict:
             role: {"projections": [field_projection(ref) for ref in refs]} for role, refs in roles.items()
         }}
         visual["visualContainerObjects"] = title_object(spec["title"])
+        if spec["type"] == "tableEx":
+            rules = []
+            for field in roles.get("Values", []):
+                if field not in (M + "Expense Budget Variance", M + "Expense Budget Variance %"):
+                    continue
+                projection = field_projection(field)
+                cases = [
+                    {"Condition": {"Comparison": {
+                        "ComparisonKind": op, "Left": projection["field"],
+                        "Right": {"Literal": {"Value": "0D"}}
+                    }}, "Value": {"Literal": {"Value": f"'{shade}'"}}}
+                    for op, shade in [(1, THEME["good"]), (3, THEME["bad"])]
+                ]
+                rules.append({
+                    "properties": {"fontColor": {"solid": {"color": {"expr": {
+                        "Conditional": {"Cases": cases, "DefaultValue": {"Literal": {"Value": "'#14282D'"}}}
+                    }}}}},
+                    "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}],
+                                 "metadata": projection["queryRef"]},
+                })
+            if rules:
+                visual["objects"] = {"values": rules}
 
     return {
         "$schema": f"{SCHEMA_BASE}/item/report/definition/visualContainer/2.0.0/schema.json",

@@ -80,3 +80,16 @@ def test_warehouse_tables_reconcile_with_validated_input():
     assert len(tables["dim_cost_center"]) == len(config.COST_CENTERS)
     assert tables["fact_actuals"].duplicated(
         subset=["date_key", "cost_center_key", "region_key", "account_key"]).sum() == 0
+
+def test_fractional_nonfinite_and_out_of_range_budget_periods_rejected():
+    raw = pd.DataFrame({
+        "fiscal_year": ["2025", "2025.5", "2025", "2026", "2025"],
+        "fiscal_period": ["1.5", "1", "inf", "1", "1"],
+        "cost_center_code": ["CC1001"] * 5,
+        "region": ["Europe"] * 5,
+        "account_name": ["Product Sales"] * 5,
+        "budget_amount": ["10"] * 5,
+    })
+    clean = transform.standardize_budget(raw)
+    assert clean["transaction_date"].iloc[:4].isna().all()
+    assert clean["transaction_date"].iloc[4] == pd.Timestamp("2025-01-31")

@@ -1,11 +1,12 @@
 -- 01_schema.sql
 -- Star schema for the financial reporting warehouse (synthetic data).
--- Idempotent: every table is dropped and recreated, then the pipeline reloads the data.
+-- Dedicated finance_portfolio database only. Drops only named project tables/views.
+-- No CASCADE: unexpected dependent objects abort the transaction.
 -- Grain of both fact tables: one row per fiscal month, cost center, region, and account.
 
-DROP VIEW IF EXISTS vw_budget_vs_actual CASCADE;
-DROP VIEW IF EXISTS vw_monthly_pnl CASCADE;
-DROP TABLE IF EXISTS fact_actuals, fact_budget, dim_date, dim_cost_center, dim_account, dim_region CASCADE;
+DROP VIEW IF EXISTS vw_budget_vs_actual;
+DROP VIEW IF EXISTS vw_monthly_pnl;
+DROP TABLE IF EXISTS fact_actuals, fact_budget, dim_date, dim_cost_center, dim_account, dim_region;
 
 CREATE TABLE dim_date (
     date_key       INTEGER      PRIMARY KEY,              -- YYYYMMDD of the fiscal month-end date

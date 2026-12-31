@@ -200,7 +200,7 @@ Budget-versus-actual reporting is a join of facts to shared dimensions. Two fact
 One row per fiscal month, cost center, region, and account. Monthly is the finest grain the source supports. A finer grain would add rows without adding information.
 
 **4. How does your pipeline avoid duplicating data when it runs twice?**
-The load runs in one transaction. It drops and recreates the schema, then reloads every table. A test runs the pipeline twice and checks the row counts are identical. I chose full reload over incremental loading because the volume is small and the logic is easy to verify. Incremental loading is in the backlog.
+The load runs in one transaction, locks concurrent refreshes, and replaces only the named tables and views in the dedicated finance_portfolio or finance_portfolio_test database; no cascading drops. A test runs the pipeline twice and checks the row counts are identical. I chose full reload over incremental loading because the volume is small and the logic is easy to verify. Incremental loading is in the backlog.
 
 **5. How do you handle bad data?**
 Three layers. Structural checks stop the run if required columns are missing. Row rules send bad rows to a rejects file with every reason that applies, instead of dropping them silently. Duplicates are detected on the business key. The tests assert the exact rejection counts, which match the issues injected into the data.
@@ -236,7 +236,7 @@ A PBIP project is plain text, so it can be reviewed in Git. Generating it from o
 I did not open the report in Power BI Desktop, because it isn't available in my build environment. The project passes Microsoft's report schemas and the TMDL parses, and the notes list exactly which Desktop checks remain. I would not call the report tested until someone opens and refreshes it.
 
 **16. What are the main limitations?**
-The data is synthetic and monthly. The full reload does not scale to large volumes. Fiscal year equals calendar year. Business-unit margins exclude corporate shared costs, which are reported separately. Conditional formatting and button navigation are not yet in the report.
+The data is synthetic and monthly. The full reload does not scale to large volumes. Fiscal year equals calendar year. Business-unit margins exclude corporate shared costs, which are reported separately. Variance colors are authored and need native verification; button navigation is not yet in the report.
 
 **17. What would you change for production?**
 Incremental loading with a change-detection key, a staging area for rejects with a review workflow, schema migrations instead of drop-and-recreate, secrets from a secret store instead of `.env`, and row-level security in the semantic model for department access.

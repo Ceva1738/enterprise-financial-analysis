@@ -44,7 +44,7 @@ The report has four pages. Each answers one set of business questions. Every pag
 | Monthly expense budget vs actual | Line chart | Shows whether overruns happen in particular months, such as the Q4 marketing campaigns. |
 | Cost center budget performance | Table | Management needs exact numbers for each cost center. A table gives precise values for drill-down. |
 
-**Conditional formatting** (green for favorable, brick red for unfavorable) is in the design plan but not yet applied in the generated files. Adding it is a manual step, listed in the build notes.
+**Conditional formatting** (green for favorable, brick red for unfavorable) is authored directly in the variance tables. Verify native rendering in Desktop.
 
 ## Page 3: Revenue & Profitability
 

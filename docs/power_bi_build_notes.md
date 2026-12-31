@@ -57,7 +57,7 @@ These are the only steps that need a person with Power BI Desktop and a local Po
 
 1. **Open and refresh.** Open `powerbi/FinancialPerformance.pbip`, sign in to PostgreSQL, and refresh. Confirm that row counts match the `loaded_row_counts` output of `python -m pipeline.run_pipeline`.
 2. **Check the visuals.** Look at all four pages. Confirm that each visual shows data and that slicers filter the page.
-3. **Add conditional formatting.** Set the font color of the variance columns to green when favorable and brick red when unfavorable. The palette values are in the theme.
+3. **Verify conditional formatting.** The cost-center tables already include generated green (positive) and brick-red (negative) font rules for expense variance and variance percentage. Check they render correctly in Desktop.
 4. **Save the report.** Desktop may add layout details the generator does not write. Commit the saved files so the report opens exactly as reviewed.
 5. **Export a PDF** for the portfolio. Use File > Export > PDF. Save screenshots as PNG at 2× scale.
 
@@ -65,5 +65,7 @@ These are the only steps that need a person with Power BI Desktop and a local Po
 
 - Page navigation uses the built-in page tabs, not buttons.
 - Tooltips, bookmarks, and drill-through pages are not included.
-- Conditional formatting is not in the generated files (manual step 3).
+- Variance conditional formatting is authored at source and schema-validated; verify actual rendering (manual step 3).
 - Visual sizes and positions are set in code. Desktop may adjust them slightly when the file is saved.
+
+Review update: All 57 schema-bearing files were revalidated after conditional formatting and monthly time-context corrections. The earlier TMDL parser check applied to the previous version; native DAX execution and report interaction still require Desktop.

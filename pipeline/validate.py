@@ -59,7 +59,10 @@ def validate_actuals(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Split standardized actuals into (valid, rejected)."""
     rules = [
         ("invalid or missing transaction date", df["transaction_date"].isna()),
+        ("transaction date outside the reporting years", df["transaction_date"].notna() &
+         ~df["transaction_date"].dt.year.between(config.FIRST_YEAR, config.LAST_YEAR)),
         ("missing or non-numeric amount", df["amount"].isna()),
+        ("non-finite amount", df["amount"].notna() & ~np.isfinite(pd.to_numeric(df["amount"], errors="coerce"))),
         ("negative amount", df["amount"] < 0),
         ("unknown cost center", ~df["cost_center_code"].isin([c[0] for c in config.COST_CENTERS])),
         ("unknown account", ~df["account_name"].isin([a[0] for a in config.ACCOUNTS])),
@@ -73,6 +76,7 @@ def validate_budget(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     rules = [
         ("invalid fiscal year or period", df["transaction_date"].isna()),
         ("missing or non-numeric budget amount", df["budget_amount"].isna()),
+        ("non-finite budget amount", df["budget_amount"].notna() & ~np.isfinite(pd.to_numeric(df["budget_amount"], errors="coerce"))),
         ("negative budget amount", df["budget_amount"] < 0),
         ("unknown cost center", ~df["cost_center_code"].isin([c[0] for c in config.COST_CENTERS])),
         ("unknown account", ~df["account_name"].isin([a[0] for a in config.ACCOUNTS])),

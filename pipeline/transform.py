@@ -43,8 +43,14 @@ def standardize_actuals(raw: pd.DataFrame) -> pd.DataFrame:
 
 def _month_start(year: float, month: float) -> pd.Timestamp:
     try:
+        if not (np.isfinite(year) and np.isfinite(month)):
+            return pd.NaT
+        if year != int(year) or month != int(month):
+            return pd.NaT
+        if not (config.FIRST_YEAR <= year <= config.LAST_YEAR and 1 <= month <= 12):
+            return pd.NaT
         return pd.Timestamp(year=int(year), month=int(month), day=1)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return pd.NaT
 
 

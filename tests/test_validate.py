@@ -59,3 +59,19 @@ def test_budget_missing_amount_is_rejected():
     valid, rejected = validate.validate_budget(budget)
     assert valid.empty
     assert rejected["rejection_reason"].iloc[0] == "missing or non-numeric budget amount"
+
+def test_nonfinite_actual_and_budget_amounts_rejected():
+    actuals = _actuals([{"amount": float("inf")}])
+    valid, rejected = validate.validate_actuals(actuals)
+    assert valid.empty
+    assert "non-finite amount" in rejected["rejection_reason"].iloc[0]
+    budget = actuals.rename(columns={"amount": "budget_amount"})
+    valid, rejected = validate.validate_budget(budget)
+    assert valid.empty
+    assert "non-finite budget amount" in rejected["rejection_reason"].iloc[0]
+
+
+def test_actual_outside_reporting_years_is_rejected():
+    valid, rejected = validate.validate_actuals(_actuals([{"transaction_date": pd.Timestamp("2026-01-31")}]))
+    assert valid.empty
+    assert "outside the reporting years" in rejected["rejection_reason"].iloc[0]

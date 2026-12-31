@@ -50,7 +50,7 @@ Full diagram: [`architecture.md`](architecture.md).
 
 **Reporting.** The Power BI model has 20 measures: profitability, budget, variance, time intelligence, and contribution. Measures use a single sign convention (favorable is positive) and return blank rather than an error when a denominator is zero. The four report pages answer: how performance compares with plan (Executive Overview), where spending exceeds budget (Budget & Variance), which business units and regions make money (Revenue & Profitability), and what drives cost (Expense & Cost Center).
 
-**Limitations.** The data is synthetic and monthly. The Power BI files were generated and validated statically but not yet opened in Power BI Desktop. Conditional formatting and button navigation are not yet applied. See [`limitations_and_backlog.md`](limitations_and_backlog.md).
+**Limitations.** The data is synthetic and monthly. The Power BI files were generated and validated statically but not yet opened in Power BI Desktop. Variance table conditional formatting is authored but native rendering is unverified; button navigation is deferred. See [`limitations_and_backlog.md`](limitations_and_backlog.md).
 
 ## Insights from the synthetic dataset
 

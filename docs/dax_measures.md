@@ -22,7 +22,7 @@ All figures are **synthetic**. The reconciled values in the last section come fr
 
 | Measure | Logic | Business purpose |
 |---|---|---|
-| Total Revenue | `CALCULATE(SUM(fact_actuals[amount]), account_category = "Revenue")` | Headline revenue for the current filters. |
+| Total Revenue | `CALCULATE(SUM(fact_actuals[amount]), KEEPFILTERS(dim_account[account_category] = "Revenue"))` | Headline revenue for the current filters. |
 | Cost of Goods Sold | Same pattern, category = "Cost of Goods Sold" | Direct cost of delivering products and services. |
 | Operating Expenses | Same pattern, category = "Operating Expense" | Overhead: salaries, marketing, software, facilities, travel. |
 | Total Expenses | `[Cost of Goods Sold] + [Operating Expenses]` | All actual spending. This is the actual side of every budget comparison. |
@@ -35,8 +35,8 @@ All figures are **synthetic**. The reconciled values in the last section come fr
 
 | Measure | Logic | Business purpose |
 |---|---|---|
-| Revenue Budget | `CALCULATE(SUM(fact_budget[budget_amount]), category = "Revenue")` | Revenue target. |
-| Expense Budget | `CALCULATE(SUM(fact_budget[budget_amount]), category <> "Revenue")` | Cost budget: cost of goods sold plus operating expenses. |
+| Revenue Budget | `CALCULATE(SUM(fact_budget[budget_amount]), KEEPFILTERS(dim_account[account_category] = "Revenue"))` | Revenue target. |
+| Expense Budget | `CALCULATE(SUM(fact_budget[budget_amount]), KEEPFILTERS(dim_account[account_category] <> "Revenue"))` | Cost budget: cost of goods sold plus operating expenses. |
 | Expense Budget Variance | `[Expense Budget] - [Total Expenses]` | Dollars under (positive) or over (negative) budget. |
 | Expense Budget Variance % | `DIVIDE([Expense Budget Variance], [Expense Budget])` | Variance scaled by budget size, so departments of different sizes compare fairly. |
 | Budget Utilization % | `DIVIDE([Total Expenses], [Expense Budget])` | Spend as a share of budget. Above 100% means overspent. |
@@ -48,8 +48,8 @@ The data has one row per fiscal month-end, not one row per day. Built-in functio
 
 | Measure | Logic | Business purpose |
 |---|---|---|
-| Revenue YTD | Revenue for fiscal periods up to the latest selected month, with the year fixed. | Year-to-date progress against the year's target. |
-| Prior Year Revenue | `CALCULATE([Total Revenue], REMOVEFILTERS(dim_date[fiscal_year]), fiscal_year = PriorYear)` | Comparison base for growth. |
+| Revenue YTD | Removes date filters, reapplies the selected year and all months through the latest period. | Year-to-date progress against the year's target. |
+| Prior Year Revenue | Removes the current date filters, reapplies the prior year and the selected fiscal-period set. | Comparison base for growth. |
 | Revenue YoY Growth % | `DIVIDE([Total Revenue] - [Prior Year Revenue], [Prior Year Revenue])` | Growth rate against the prior year. |
 | Prior Year Expenses | Same as Prior Year Revenue, applied to `[Total Expenses]`. | Comparison base for expense growth. |
 | Expense YoY Growth % | `DIVIDE([Total Expenses] - [Prior Year Expenses], [Prior Year Expenses])` | Whether spending is growing faster or slower than the prior year. |
@@ -84,3 +84,5 @@ Reconciliation tests live in `tests/test_reconciliation.py`. They cover annual r
 - `month_name` is sorted by `fiscal_period`, so months display January to December rather than alphabetically.
 - Amount columns use `summarizeBy: sum`. Key columns use `summarizeBy: none`.
 - Every measure has a `///` description in the TMDL, which Power BI shows as a tooltip.
+
+Review note: category measures use KEEPFILTERS to respect existing category context. Prior-year measures preserve the fiscal periods selected, including month-end or quarter contexts. Native DAX evaluation remains a Desktop QA requirement.

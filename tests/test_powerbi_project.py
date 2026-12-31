@@ -136,3 +136,25 @@ def test_generator_reproduces_committed_project(tmp_path, monkeypatch):
     assert committed == regenerated
     for relative in committed:
         assert (POWERBI_DIR / relative).read_bytes() == (tmp_path / relative).read_bytes(), relative
+
+def test_variance_tables_have_targeted_conditional_font_colors():
+    seen = set()
+    for path in POWERBI_DIR.rglob("visual.json"):
+        visual = json.loads(path.read_text())["visual"]
+        for rule in visual.get("objects", {}).get("values", []):
+            if "fontColor" not in rule["properties"]:
+                continue
+            expression = rule["properties"]["fontColor"]["solid"]["color"]["expr"]["Conditional"]
+            assert {c["Condition"]["Comparison"]["ComparisonKind"] for c in expression["Cases"]} == {1, 3}
+            seen.add(rule["selector"]["metadata"])
+    assert seen == {"_Measures.Expense Budget Variance", "_Measures.Expense Budget Variance %"}
+
+
+def test_monthly_time_intelligence_preserves_selected_periods():
+    measures = dict((name, expression) for name, expression, *_ in build_pbip.MEASURES)
+    for name in ("Prior Year Revenue", "Prior Year Expenses"):
+        assert "VALUES(dim_date[fiscal_period])" in measures[name]
+        assert "REMOVEFILTERS(dim_date)" in measures[name]
+        assert "SelectedPeriods" in measures[name]
+    assert "REMOVEFILTERS(dim_date)" in measures["Revenue YTD"]
+    assert "CurrentYear" in measures["Revenue YTD"]
