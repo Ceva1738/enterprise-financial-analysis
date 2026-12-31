@@ -1,0 +1,71 @@
+{
+  "name": "Financial Performance Theme",
+  "dataColors": [
+    "#14282D",
+    "#E9B994",
+    "#9BC7AD",
+    "#64748B",
+    "#2F4F57",
+    "#C98F5E",
+    "#5E8F78",
+    "#A7B4C2"
+  ],
+  "background": "#F8F7F2",
+  "foreground": "#14282D",
+  "tableAccent": "#14282D",
+  "good": "#2E6B4F",
+  "bad": "#9E3D2F",
+  "neutral": "#4B5A6A",
+  "maximum": "#14282D",
+  "center": "#9BC7AD",
+  "minimum": "#E9B994",
+  "null": "#64748B",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#14282D"
+    },
+    "title": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#14282D"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#14282D"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#4B5A6A"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E9B994"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+table fact_budget
+	lineageTag: f9884f3a-3131-588b-819e-51234d4073ac
+
+	column date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+		lineageTag: 473ac433-7392-5ed5-a406-eff7fb33a62e
+
+	column cost_center_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: cost_center_key
+		lineageTag: bf888f9f-d15f-52f5-8f10-2e50938a91d7
+
+	column region_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: region_key
+		lineageTag: e558d709-1e86-50dd-a916-770730862743
+
+	column account_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: account_key
+		lineageTag: bd817240-4512-503b-b0f3-dd5a674dee94
+
+	column budget_amount
+		dataType: decimal
+		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
+		summarizeBy: sum
+		sourceColumn: budget_amount
+		lineageTag: e302bcbd-22c2-5a70-ab36-bb774d34a77a
+
+	partition fact_budget = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(ServerName, DatabaseName),
+				Data = Source{[Schema = "public", Item = "fact_budget"]}[Data]
+			in
+				Data
+

@@ -1,0 +1,5 @@
+expression ServerName = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7d8437ce-b4ac-5c94-a087-6526d5a4bee5
+
+expression DatabaseName = "finance_portfolio" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8c20d775-1853-57a5-b79e-1cc685438076
