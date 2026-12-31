@@ -70,7 +70,7 @@ Use these as written, or trim them. They describe a portfolio project, not emplo
 - Wrote SQL reporting views and six analysis queries using CTEs, window functions, and conditional aggregation to answer budget-versus-actual and margin questions.
 - Reconciled warehouse totals against an independent recomputation from the raw files; revenue, cost, profit, budget, and variance figures match within $0.05 across three fiscal years.
 - Designed a Power BI semantic model with 20 DAX measures and four report pages, generated as a text-based project for version control; report validation in Power BI Desktop is listed as pending.
-- Configured a GitHub Actions workflow to run the test suite against a PostgreSQL 16 service container on every push and pull request (committed; first GitHub run pending).
+- Configured a GitHub Actions workflow to run the test suite against a PostgreSQL 16 service container on every push and pull request.
 
 ## GitHub repository
 

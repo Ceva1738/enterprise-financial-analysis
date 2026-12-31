@@ -9,7 +9,7 @@ This page records what was built, how it was checked, and what still needs Power
 | `powerbi/FinancialPerformance.pbip` | Project entry point. Open this file in Power BI Desktop. |
 | `powerbi/FinancialPerformance.SemanticModel/` | TMDL semantic model: 7 tables (6 imports plus the `_Measures` table), 8 relationships, 20 DAX measures, and Power Query (M) partitions that read the PostgreSQL warehouse. |
 | `powerbi/FinancialPerformance.Report/` | PBIR report: 4 pages, 45 visuals (including text boxes and slicers), and a theme. |
-| `powerbi/FinancialPerformance.Report/StaticResources/SharedResources/FinancialPerformanceTheme.json` | Theme built from the brand palette, with semantic good and bad colors. |
+| `powerbi/FinancialPerformance.Report/StaticResources/RegisteredResources/FinancialPerformanceTheme.json` | Theme built from the brand palette, with semantic good and bad colors. |
 | `powerbi/build_pbip.py` | Generator script. It is the single source for every file above. |
 
 ## How the files are produced
@@ -41,13 +41,15 @@ The Power Query partitions call `PostgreSQL.Database(ServerName, DatabaseName)`.
 | Text and semantic colors meet WCAG AA contrast on the ivory background | **Verified** | Computed in the test. Brand Slate (#64748B, 4.44:1) is used for fills only. Text uses a darker slate (#4B5A6A, 6.59:1). |
 | Regenerating the project gives identical files | **Verified** | `test_generator_reproduces_committed_project` |
 | DAX measure logic matches the warehouse and an independent recompute | **Verified** | Documented in [`dax_measures.md`](dax_measures.md). Values match to the displayed precision. |
+| Report and project JSON conforms to Microsoft's published schemas | **Verified** (one-off check) | 57 files validated against `github.com/microsoft/json-schemas`. This found and led to a fix of an invalid theme reference in `report.json`. Not part of the test suite because it needs network access. |
+| The TMDL semantic model parses | **Verified** (one-off check) | Loaded with `TmdlSerializer` from the `Microsoft.AnalysisServices` 19.120.4 package: 0 `Model.Validate` errors. This does not check DAX syntax. |
 | The project opens in Power BI Desktop without errors | **Not verified** | Power BI Desktop is not available in the build environment. |
 | Data loads and refreshes from PostgreSQL in Desktop | **Not verified** | Requires a local PostgreSQL login. |
 | Visuals render correctly and bind to the intended fields | **Not verified** | Requires opening the report. |
 | Measures return the expected values in visuals | **Not verified** | Requires a refresh in Desktop. The SQL and pandas reconciliation shows the expected values. |
 | Slicers filter all visuals as intended | **Not verified** | Requires interaction testing in Desktop. |
 
-The PBIP, TMDL, and PBIR files were written from the published format conventions. They have not been loaded by Power BI Desktop, so expect a first-open review. If Desktop reports a schema error, the fix belongs in `build_pbip.py`, and the regenerated files should then pass the same tests.
+The PBIP and PBIR files pass Microsoft's schemas and the TMDL parses, but Power BI Desktop has not loaded them, so expect a first-open review. If Desktop reports a schema error, the fix belongs in `build_pbip.py`, and the regenerated files should then pass the same tests.
 
 ## Manual steps that remain
 

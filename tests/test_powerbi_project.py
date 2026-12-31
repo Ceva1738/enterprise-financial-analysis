@@ -112,6 +112,17 @@ def test_theme_text_colors_meet_wcag_aa_on_background():
     assert contrast(theme["bad"], background) >= 4.5
 
 
+def test_theme_reference_matches_schema_and_file():
+    """Guards a defect found by schema validation: the theme must be a registered custom theme."""
+    report_dir = POWERBI_DIR / f"{build_pbip.PROJECT}.Report"
+    report = json.loads((report_dir / "definition" / "report.json").read_text(encoding="utf-8"))
+    theme = report["themeCollection"]["customTheme"]
+    assert isinstance(theme["reportVersionAtImport"], str)
+    package = next(p for p in report["resourcePackages"] if p["name"] == theme["type"])
+    item = next(i for i in package["items"] if i["name"] == theme["name"])
+    assert (report_dir / "StaticResources" / package["name"] / item["path"]).is_file()
+
+
 def test_generator_reproduces_committed_project(tmp_path, monkeypatch):
     """Regenerating the project into a temporary folder must give byte-identical output."""
     monkeypatch.setattr(build_pbip, "OUT", tmp_path)

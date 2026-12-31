@@ -31,6 +31,7 @@ REPORT_DIR = OUT / f"{PROJECT}.Report"
 NAMESPACE = uuid.UUID("6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d")
 
 SCHEMA_BASE = "https://developer.microsoft.com/json-schemas/fabric"
+THEME_FILE = "FinancialPerformanceTheme.json"
 
 # ---------------------------------------------------------------------------
 # Number formats (consistent across all measures)
@@ -347,7 +348,11 @@ def dax_quote_name(name: str) -> str:
 # ---------------------------------------------------------------------------
 def write_semantic_model() -> None:
     write_json(MODEL_DIR / ".platform", platform_file("SemanticModel", PROJECT))
-    write_json(MODEL_DIR / "definition.pbism", {"version": "4.2", "settings": {}})
+    write_json(MODEL_DIR / "definition.pbism", {
+        "$schema": f"{SCHEMA_BASE}/item/semanticModel/definitionProperties/1.0.0/schema.json",
+        "version": "4.2",
+        "settings": {},
+    })
     definition = MODEL_DIR / "definition"
 
     write_text(definition / "database.tmdl",
@@ -516,6 +521,7 @@ def visual_json(index: int, spec: dict) -> dict:
 def write_report() -> None:
     write_json(REPORT_DIR / ".platform", platform_file("Report", PROJECT))
     write_json(REPORT_DIR / "definition.pbir", {
+        "$schema": f"{SCHEMA_BASE}/item/report/definitionProperties/1.0.0/schema.json",
         "version": "1.0",
         "datasetReference": {"byPath": {"path": f"../{PROJECT}.SemanticModel"}},
     })
@@ -526,21 +532,20 @@ def write_report() -> None:
     })
     write_json(definition / "report.json", {
         "$schema": f"{SCHEMA_BASE}/item/report/definition/report/1.0.0/schema.json",
-        "themeCollection": {"baseTheme": {
-            "name": "FinancialPerformanceTheme",
-            "reportVersionAtImport": {"visual": "2.0.0", "report": "2.0.0", "page": "2.0.0"},
-            "type": "SharedResources",
+        "themeCollection": {"customTheme": {
+            "name": THEME_FILE,
+            "reportVersionAtImport": "5.55",
+            "type": "RegisteredResources",
         }},
         "layoutOptimization": "None",
-        "resourcePackages": [{"resourcePackage": {
-            "name": "SharedResources",
-            "type": "SharedResources",
-            "items": [{"name": "FinancialPerformanceTheme", "path": "FinancialPerformanceTheme.json",
-                       "type": "BaseTheme"}],
-        }}],
+        "resourcePackages": [{
+            "name": "RegisteredResources",
+            "type": "RegisteredResources",
+            "items": [{"name": THEME_FILE, "path": THEME_FILE, "type": "CustomTheme"}],
+        }],
         "settings": {"useStylableVisualContainerHeader": True, "defaultFilterActionIsDataFilter": True},
     })
-    write_json(REPORT_DIR / "StaticResources" / "SharedResources" / "FinancialPerformanceTheme.json", THEME)
+    write_json(REPORT_DIR / "StaticResources" / "RegisteredResources" / THEME_FILE, THEME)
 
     page_names = [page["name"] for page in PAGES]
     write_json(definition / "pages" / "pages.json", {
@@ -565,7 +570,7 @@ def write_report() -> None:
 
 def write_project_file() -> None:
     write_json(OUT / f"{PROJECT}.pbip", {
-        "$schema": f"{SCHEMA_BASE}/item/pbip/pbipProperties/1.0.0/schema.json",
+        "$schema": f"{SCHEMA_BASE}/pbip/pbipProperties/1.0.0/schema.json",
         "version": "1.0",
         "artifacts": [{"report": {"path": f"{PROJECT}.Report"}}],
         "settings": {"enableAutoRecovery": True},

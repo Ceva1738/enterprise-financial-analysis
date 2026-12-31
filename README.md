@@ -102,11 +102,11 @@ python -m pytest -v
 | Unit | 27 | No | Data generation, validation rules, standardization, dimension and fact building, variance and profit helpers |
 | Pipeline integration | 7 | Yes | Rejection counts match injected issues, dimension counts, database totals reconcile, repeatable runs, variance sign convention, every analysis query runs |
 | Reconciliation | 7 | Partly (3) | Independent recomputation from raw CSVs for annual P&L, budget totals, and favorable variance, within $0.05 |
-| Power BI project | 65 | No | Every JSON file parses, every visual field and DAX reference resolves, theme contrast meets WCAG AA, generator output is reproducible |
+| Power BI project | 66 | No | Every JSON file parses, every visual field and DAX reference resolves, theme contrast meets WCAG AA, generator output is reproducible |
 
-With `DATABASE_URL` set, all 106 tests run. Without it, 96 run and 10 database tests are skipped.
+With `DATABASE_URL` set, all 107 tests run. Without it, 97 run and 10 database tests are skipped.
 
-**CI.** `.github/workflows/ci.yml` runs the test suite and the pipeline against a PostgreSQL 16 service container on every push and pull request. The workflow is committed; it has not yet run on GitHub from this build.
+**CI.** `.github/workflows/ci.yml` runs the test suite and the pipeline against a PostgreSQL 16 service container on every push and pull request. The workflow passed on its first GitHub runs.
 
 ## 10. Installation
 
@@ -132,7 +132,6 @@ Step-by-step instructions, troubleshooting, and reproduction notes: [`docs/techn
 - The warehouse is reloaded in full on each run. This is deliberate at this volume.
 - Business-unit margins exclude corporate shared costs, which are reported at company level.
 - The Power BI project has not been opened in Power BI Desktop. Conditional formatting and button navigation are not yet applied.
-- The GitHub Actions workflow is committed but has not yet run on GitHub from this build.
 
 Full list: [`docs/limitations_and_backlog.md`](docs/limitations_and_backlog.md).
 
@@ -161,8 +160,8 @@ Incremental loading, a reject-review workflow, a clearly labeled simple forecast
 | Python ETL, validation, and rejects handling | Complete and tested |
 | PostgreSQL schema, views, and analysis queries | Complete and tested against PostgreSQL 16 |
 | Independent reconciliation | Complete. Matches the raw recomputation within $0.05. |
-| Automated tests | 106 tests. 96 pass without a database; all 106 pass against PostgreSQL 16. |
-| GitHub Actions workflow | Committed. Not yet run on GitHub from this build. |
+| Automated tests | 107 tests. 97 pass without a database; all 107 pass against PostgreSQL 16. |
+| GitHub Actions workflow | Passing on GitHub. |
 | Power BI semantic model, DAX measures, theme | Generated and statically validated. Not opened in Power BI Desktop. |
 | Power BI report pages | Generated (4 pages). Not opened or visually checked in Power BI Desktop. |
 | Documentation and portfolio materials | Complete. Portfolio site not updated from this build. |

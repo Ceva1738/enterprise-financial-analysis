@@ -233,7 +233,7 @@ Filter context. A measure is calculated for each visual's filter context, so `CA
 A PBIP project is plain text, so it can be reviewed in Git. Generating it from one script keeps the measures in a single diff-friendly place and lets a test check that every visual field exists. The tradeoff is that the generator must be updated when the model changes. The README and build notes say so.
 
 **15. What did you not verify?**
-I did not open the report in Power BI Desktop, because it isn't available in my build environment. The project is validated statically, and the notes list exactly which Desktop checks remain. I would not call the report tested until someone opens and refreshes it.
+I did not open the report in Power BI Desktop, because it isn't available in my build environment. The project passes Microsoft's report schemas and the TMDL parses, and the notes list exactly which Desktop checks remain. I would not call the report tested until someone opens and refreshes it.
 
 **16. What are the main limitations?**
 The data is synthetic and monthly. The full reload does not scale to large volumes. Fiscal year equals calendar year. Business-unit margins exclude corporate shared costs, which are reported separately. Conditional formatting and button navigation are not yet in the report.
