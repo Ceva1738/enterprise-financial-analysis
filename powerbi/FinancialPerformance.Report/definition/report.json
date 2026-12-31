@@ -1,0 +1,34 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/1.0.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "FinancialPerformanceTheme",
+      "reportVersionAtImport": {
+        "visual": "2.0.0",
+        "report": "2.0.0",
+        "page": "2.0.0"
+      },
+      "type": "SharedResources"
+    }
+  },
+  "layoutOptimization": "None",
+  "resourcePackages": [
+    {
+      "resourcePackage": {
+        "name": "SharedResources",
+        "type": "SharedResources",
+        "items": [
+          {
+            "name": "FinancialPerformanceTheme",
+            "path": "FinancialPerformanceTheme.json",
+            "type": "BaseTheme"
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "defaultFilterActionIsDataFilter": true
+  }
+}

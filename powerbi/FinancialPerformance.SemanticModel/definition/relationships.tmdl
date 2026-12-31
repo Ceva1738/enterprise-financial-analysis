@@ -1,0 +1,31 @@
+relationship fact_actuals_dim_date_date_key
+	fromColumn: fact_actuals.date_key
+	toColumn: dim_date.date_key
+
+relationship fact_actuals_dim_cost_center_cost_center_key
+	fromColumn: fact_actuals.cost_center_key
+	toColumn: dim_cost_center.cost_center_key
+
+relationship fact_actuals_dim_region_region_key
+	fromColumn: fact_actuals.region_key
+	toColumn: dim_region.region_key
+
+relationship fact_actuals_dim_account_account_key
+	fromColumn: fact_actuals.account_key
+	toColumn: dim_account.account_key
+
+relationship fact_budget_dim_date_date_key
+	fromColumn: fact_budget.date_key
+	toColumn: dim_date.date_key
+
+relationship fact_budget_dim_cost_center_cost_center_key
+	fromColumn: fact_budget.cost_center_key
+	toColumn: dim_cost_center.cost_center_key
+
+relationship fact_budget_dim_region_region_key
+	fromColumn: fact_budget.region_key
+	toColumn: dim_region.region_key
+
+relationship fact_budget_dim_account_account_key
+	fromColumn: fact_budget.account_key
+	toColumn: dim_account.account_key

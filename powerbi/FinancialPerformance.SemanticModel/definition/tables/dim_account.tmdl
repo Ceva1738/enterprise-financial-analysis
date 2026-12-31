@@ -1,0 +1,31 @@
+table dim_account
+	lineageTag: a76b085c-260e-567a-aee5-4d1d18ba870e
+
+	column account_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: account_key
+		lineageTag: 4ec6283c-8a58-5ee6-9b63-d9f5e450ee3f
+
+	column account_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_name
+		lineageTag: 47d7bca1-3cf8-5387-8662-6c5b5d55faf5
+
+	column account_category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: account_category
+		lineageTag: 3638993e-733e-5a89-9a4c-1d27ce6a3599
+
+	partition dim_account = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(ServerName, DatabaseName),
+				Data = Source{[Schema = "public", Item = "dim_account"]}[Data]
+			in
+				Data
+

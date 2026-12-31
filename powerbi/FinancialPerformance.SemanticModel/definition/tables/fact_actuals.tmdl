@@ -1,0 +1,47 @@
+table fact_actuals
+	lineageTag: 0abcbecb-b53e-5511-9966-58f49180602c
+
+	column date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_key
+		lineageTag: d7acb806-fbca-5e09-84f7-859bb9af6a6d
+
+	column cost_center_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: cost_center_key
+		lineageTag: 004728fa-7b00-5f0e-842e-14afaf0193d3
+
+	column region_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: region_key
+		lineageTag: f3419ef7-077c-5620-8b8c-44fe79224795
+
+	column account_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: account_key
+		lineageTag: ea3fe503-268a-57b9-9845-a65b0691c200
+
+	column amount
+		dataType: decimal
+		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
+		summarizeBy: sum
+		sourceColumn: amount
+		lineageTag: 9668aad5-d6a7-5630-89b0-118bf1770bb7
+
+	partition fact_actuals = m
+		mode: import
+		source =
+			let
+				Source = PostgreSQL.Database(ServerName, DatabaseName),
+				Data = Source{[Schema = "public", Item = "fact_actuals"]}[Data]
+			in
+				Data
+
