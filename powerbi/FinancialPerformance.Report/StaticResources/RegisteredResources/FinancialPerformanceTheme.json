@@ -47,6 +47,7 @@
       "*": {
         "background": [
           {
+            "show": true,
             "color": {
               "solid": {
                 "color": "#FFFFFF"
@@ -60,7 +61,7 @@
             "show": true,
             "color": {
               "solid": {
-                "color": "#E9B994"
+                "color": "#E4DFD3"
               }
             }
           }

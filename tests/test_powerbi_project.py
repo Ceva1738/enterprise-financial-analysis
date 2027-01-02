@@ -24,7 +24,7 @@ _spec = importlib.util.spec_from_file_location("build_pbip", POWERBI_DIR / "buil
 build_pbip = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(build_pbip)
 
-MEASURE_NAMES = {name for name, *_ in build_pbip.MEASURES}
+MEASURE_NAMES = {name for name, *_ in build_pbip.MEASURES} | set(build_pbip.CARD_LABELS.values())
 COLUMNS = {
     table: {column for column, *_ in spec["columns"]}
     for table, spec in build_pbip.TABLES.items()
@@ -213,3 +213,36 @@ def test_scaling_commas_sit_before_the_decimal_point():
     """Regression: '#,0.0,,' rendered in Desktop as a literal ',,' with unscaled values."""
     for name, _expression, fmt, *_ in build_pbip.MEASURES:
         assert not re.search(r"\.0+,", fmt), (name, fmt)
+
+
+def test_theme_panels_are_switched_on():
+    """Without show, Desktop ignores the panel color and every visual blends into the page."""
+    background = build_pbip.THEME["visualStyles"]["*"]["*"]["background"][0]
+    assert background["show"] is True
+
+
+def test_bar_labels_are_all_or_nothing():
+    """Desktop drops overlapping labels, so a two-series chart would label only one series."""
+    for page in build_pbip.PAGES:
+        for index, spec in enumerate(page["visuals"], start=1):
+            if spec["type"] == "clusteredBarChart":
+                labels = build_pbip.visual_json(index, spec)["visual"]["objects"]["labels"][0]["properties"]
+                expected = "true" if len(spec["roles"]["Y"]) == 1 else "false"
+                assert labels["show"]["expr"]["Literal"]["Value"] == expected, spec["title"]
+
+
+def test_cost_center_tables_have_room_for_every_row():
+    """11 cost centers plus header and total must fit without scrolling."""
+    for page in build_pbip.PAGES:
+        for spec in page["visuals"]:
+            if spec["type"] == "tableEx" and ("dim_cost_center", "cost_center_name") in spec["roles"]["Values"]:
+                assert spec["pos"][3] >= 262, spec["title"]
+
+
+def test_line_chart_axes_keep_a_decimal():
+    """Whole millions repeated on the axis when a slicer narrowed the range."""
+    for page in build_pbip.PAGES:
+        for index, spec in enumerate(page["visuals"], start=1):
+            if spec["type"] == "lineChart":
+                axis = build_pbip.visual_json(index, spec)["visual"]["objects"]["valueAxis"][0]["properties"]
+                assert axis["labelPrecision"]["expr"]["Literal"]["Value"] == "1L", spec["title"]

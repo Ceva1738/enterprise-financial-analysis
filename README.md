@@ -7,6 +7,12 @@ A portfolio case study that turns a **synthetic** enterprise financial dataset i
 
 > **Deploy and verify locally:** `python scripts/deploy_local.py`. See [deployment](docs/deployment.md).
 
+[Native Power BI PDF](docs/evidence/FinancialPerformance.pdf) · [Desktop screenshots and verification](docs/verification_report.md)
+
+![2025 executive overview from the native Power BI export](docs/evidence/overview.png)
+
+Power BI Desktop refreshed the PostgreSQL model and retained the populated results after saving, closing and reopening. A fresh checkout requires a local refresh.
+
 ## 1. Project overview
 
 Synthetic general-ledger actuals and an annual plan are generated with a fixed seed, validated, standardized, and loaded into a PostgreSQL star schema. SQL views combine actuals and budgets. A Power BI model reads the warehouse and reports financial performance across four pages.
@@ -82,7 +88,7 @@ The report has four pages. Each answers one set of questions. See [`docs/power_b
 
 The 20 DAX measures are documented with their logic and reconciled values in [`docs/dax_measures.md`](docs/dax_measures.md).
 
-> **Status:** the Power BI project is generated and statically validated. It has **not** been opened in Power BI Desktop. The remaining manual steps are listed in [`docs/power_bi_build_notes.md`](docs/power_bi_build_notes.md).
+[All four pages were reviewed in Desktop](docs/verification_report.md). The two growth cards use hidden display labels to preserve numeric measures.
 
 ### Key insights (synthetic data)
 
@@ -100,16 +106,7 @@ These findings come from generated data and show how the analysis works. They ar
 python -m pytest -v
 ```
 
-| Suite | Tests | Needs PostgreSQL | What it covers |
-|---|---|---|---|
-| Unit | 31 | No | Data generation, validation rules, standardization, dimension and fact building, variance and profit helpers |
-| Pipeline integration | 7 | Yes | Rejection counts match injected issues, dimension counts, database totals reconcile, repeatable runs, variance sign convention, every analysis query runs |
-| Reconciliation | 7 | Partly (3) | Independent recomputation from raw CSVs for annual P&L, budget totals, and favorable variance, within $0.05 |
-| Power BI project | 68 | No | Every JSON file parses, every visual field and DAX reference resolves, theme contrast meets WCAG AA, generator output is reproducible |
-
-With `DATABASE_URL` set, all 113 tests run. Without it, 103 run and 10 database tests are skipped. The prior verified release passed 107 tests; see [current CI](https://github.com/Ceva1738/enterprise-financial-analysis/actions) for the added review checks.
-
-**CI.** `.github/workflows/ci.yml` runs the test suite and the pipeline against a PostgreSQL 16 service container on every push and pull request. The workflow passed on its first GitHub runs.
+The local run passed 114 tests. Ten database-writing integration and reconciliation tests were skipped because the run did not target a disposable Finance database. Native Desktop validation and read-only PostgreSQL reconciliation passed separately. [Verification details](docs/verification_report.md) · [GitHub Actions](https://github.com/Ceva1738/enterprise-financial-analysis/actions)
 
 ## 10. Installation
 
@@ -136,7 +133,7 @@ Step-by-step instructions, troubleshooting, and reproduction notes: [`docs/techn
 - Data is synthetic, monthly, and covers three fiscal years in one currency.
 - The warehouse is reloaded in full on each run. This is deliberate at this volume.
 - Business-unit margins exclude corporate shared costs, which are reported at company level.
-- The Power BI project has not been opened in Power BI Desktop. Variance table color rules are authored but require native rendering verification; button navigation remains deferred.
+- Fiscal-year comparisons need a prior period. Unavailable growth appears as N/A on KPI cards.
 
 Full list: [`docs/limitations_and_backlog.md`](docs/limitations_and_backlog.md).
 
@@ -165,8 +162,8 @@ Incremental loading, a reject-review workflow, a clearly labeled simple forecast
 | Python ETL, validation, and rejects handling | Complete and tested |
 | PostgreSQL schema, views, and analysis queries | Complete and tested against PostgreSQL 16 |
 | Independent reconciliation | Complete. Matches the raw recomputation within $0.05. |
-| Automated tests | 113 checks in the reviewed suite; [current CI](https://github.com/Ceva1738/enterprise-financial-analysis/actions). |
-| GitHub Actions workflow | Passing on GitHub. |
-| Power BI semantic model, DAX measures, theme | Generated and statically validated. Not opened in Power BI Desktop. |
-| Power BI report pages | Generated (4 pages). Not opened or visually checked in Power BI Desktop. |
+| Automated tests | 114 passed locally, 10 database checks skipped. |
+| GitHub Actions workflow | [Latest run](https://github.com/Ceva1738/enterprise-financial-analysis/actions) |
+| Power BI semantic model, DAX measures, theme | PostgreSQL refresh and persistence verified. |
+| Power BI report pages | Four pages inspected and exported. |
 | Documentation and portfolio materials | Complete; [portfolio project listing](https://ceva1738.github.io/#work) published. |

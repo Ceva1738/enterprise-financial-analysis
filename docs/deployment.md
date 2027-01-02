@@ -28,7 +28,7 @@ You are asked for the `postgres` password and to choose passwords for `finance_u
 | Warehouse | Row counts, grain, foreign keys, control totals against the CSV, read-only permissions |
 | Integration | All tests against the `_test` database, none skipped |
 | Model, DAX and report pages | `scripts/offline_preview.py` builds a temporary copy that reads CSV exports, for checking in Desktop without credentials. |
-| **Power BI to PostgreSQL connection** | **Manual only.** It needs your password in Desktop. |
+| **Power BI to PostgreSQL connection** | Verified locally. Enter your own database-specific credentials in Desktop. |
 
 ## Troubleshooting
 

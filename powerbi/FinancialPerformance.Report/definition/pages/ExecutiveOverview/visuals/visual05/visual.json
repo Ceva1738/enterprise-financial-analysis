@@ -3,7 +3,7 @@
   "name": "visual05",
   "position": {
     "x": 236,
-    "y": 80,
+    "y": 88,
     "z": 5,
     "height": 96,
     "width": 200,
@@ -24,11 +24,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Revenue YoY Growth %"
+                  "Property": "Revenue YoY Card"
                 }
               },
-              "queryRef": "_Measures.Revenue YoY Growth %",
-              "nativeQueryRef": "Revenue YoY Growth %"
+              "queryRef": "_Measures.Revenue YoY Card",
+              "nativeQueryRef": "Revenue YoY Card"
             }
           ]
         }

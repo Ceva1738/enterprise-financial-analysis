@@ -15,8 +15,7 @@ Output (written next to this script):
     FinancialPerformance.SemanticModel/   TMDL tables, relationships, DAX measures, Power Query
     FinancialPerformance.Report/          PBIR pages, visuals, and theme
 
-Limitations: the files are written from the PBIP/TMDL/PBIR format documentation and have
-not been opened in Power BI Desktop in this environment. See docs/power_bi_build_notes.md.
+The result has been opened, refreshed and checked in Power BI Desktop. See docs/verification_report.md.
 """
 from __future__ import annotations
 
@@ -63,6 +62,7 @@ COLUMN_NAMES = {
     ("dim_account", "account_category"): "Account Category",
     ("dim_region", "region_name"): "Region",
 }
+PAGE_SUBTITLE = "Synthetic portfolio data  |  Fictional organization  |  US dollars"
 DEFAULT_YEAR = 2025  # latest complete fiscal year; YoY and YTD need a single year
 
 
@@ -166,6 +166,7 @@ REVENUE_FILTER = 'dim_account[account_category] = "Revenue"'
 COGS_FILTER = 'dim_account[account_category] = "Cost of Goods Sold"'
 OPEX_FILTER = 'dim_account[account_category] = "Operating Expense"'
 
+CARD_LABELS = {"Revenue YoY Growth %": "Revenue YoY Card", "Expense YoY Growth %": "Expense YoY Card"}
 MEASURES = [
     ("Total Revenue", f"CALCULATE(SUM(fact_actuals[amount]), KEEPFILTERS({REVENUE_FILTER}))",
      FMT_CURRENCY_M, "Profitability", "Actual revenue for the current filter context."),
@@ -239,12 +240,12 @@ PAGES = [
              "text": True},
             {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
             {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_REGION]},
-            {"type": "card", "title": "Total Revenue", "pos": (24, 80, 200, 96), "fields": [M + "Total Revenue"]},
-            {"type": "card", "title": "Revenue YoY Growth %", "pos": (236, 80, 200, 96), "fields": [M + "Revenue YoY Growth %"]},
-            {"type": "card", "title": "Total Expenses", "pos": (448, 80, 200, 96), "fields": [M + "Total Expenses"]},
-            {"type": "card", "title": "Operating Profit", "pos": (660, 80, 200, 96), "fields": [M + "Operating Profit"]},
-            {"type": "card", "title": "Gross Margin %", "pos": (872, 80, 184, 96), "fields": [M + "Gross Margin %"]},
-            {"type": "card", "title": "Operating Margin %", "pos": (1068, 80, 188, 96), "fields": [M + "Operating Margin %"]},
+            {"type": "card", "title": "Total Revenue", "pos": (24, 88, 200, 96), "fields": [M + "Total Revenue"]},
+            {"type": "card", "title": "Revenue YoY Growth %", "pos": (236, 88, 200, 96), "fields": [M + "Revenue YoY Growth %"]},
+            {"type": "card", "title": "Total Expenses", "pos": (448, 88, 200, 96), "fields": [M + "Total Expenses"]},
+            {"type": "card", "title": "Operating Profit", "pos": (660, 88, 200, 96), "fields": [M + "Operating Profit"]},
+            {"type": "card", "title": "Gross Margin %", "pos": (872, 88, 184, 96), "fields": [M + "Gross Margin %"]},
+            {"type": "card", "title": "Operating Margin %", "pos": (1068, 88, 188, 96), "fields": [M + "Operating Margin %"]},
             {"type": "lineChart", "title": "Monthly revenue and total expenses", "pos": (24, 196, 760, 500),
              "roles": {"Category": [("dim_date", "full_date")],
                        "Y": [M + "Total Revenue", M + "Total Expenses"]}},
@@ -261,21 +262,21 @@ PAGES = [
             {"type": "textbox", "title": "Budget & Variance Analysis", "pos": (24, 8, 796, 68), "text": True},
             {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
             {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_DEPARTMENT]},
-            {"type": "card", "title": "Expense Budget", "pos": (24, 80, 232, 96), "fields": [M + "Expense Budget"]},
-            {"type": "card", "title": "Actual Expenditure", "pos": (268, 80, 232, 96), "fields": [M + "Total Expenses"]},
-            {"type": "card", "title": "Budget Variance (favorable +)", "pos": (512, 80, 232, 96), "fields": [M + "Expense Budget Variance"]},
-            {"type": "card", "title": "Budget Variance %", "pos": (756, 80, 232, 96), "fields": [M + "Expense Budget Variance %"]},
-            {"type": "card", "title": "Budget Utilization %", "pos": (1000, 80, 256, 96), "fields": [M + "Budget Utilization %"]},
-            {"type": "clusteredBarChart", "title": "Expense budget vs actual by department", "pos": (24, 196, 620, 250),
+            {"type": "card", "title": "Expense Budget", "pos": (24, 88, 232, 96), "fields": [M + "Expense Budget"]},
+            {"type": "card", "title": "Actual Expenditure", "pos": (268, 88, 232, 96), "fields": [M + "Total Expenses"]},
+            {"type": "card", "title": "Budget Variance (favorable +)", "pos": (512, 88, 232, 96), "fields": [M + "Expense Budget Variance"]},
+            {"type": "card", "title": "Budget Variance %", "pos": (756, 88, 232, 96), "fields": [M + "Expense Budget Variance %"]},
+            {"type": "card", "title": "Budget Utilization %", "pos": (1000, 88, 256, 96), "fields": [M + "Budget Utilization %"]},
+            {"type": "clusteredBarChart", "title": "Expense budget vs actual by department", "pos": (24, 196, 610, 226),
              "roles": {"Category": [("dim_cost_center", "department")],
                        "Y": [M + "Expense Budget", M + "Total Expenses"]}},
-            {"type": "waterfallChart", "title": "Expense variance walk by department (favorable +)", "pos": (660, 196, 596, 250),
+            {"type": "waterfallChart", "title": "Expense variance walk by department (favorable +)", "pos": (646, 196, 610, 226),
              "roles": {"Category": [("dim_cost_center", "department")],
                        "Y": [M + "Expense Budget Variance"]}},
-            {"type": "lineChart", "title": "Monthly expense budget vs actual", "pos": (24, 462, 528, 234),
+            {"type": "lineChart", "title": "Monthly expense budget vs actual", "pos": (24, 434, 528, 262),
              "roles": {"Category": [("dim_date", "full_date")],
                        "Y": [M + "Expense Budget", M + "Total Expenses"]}},
-            {"type": "tableEx", "title": "Cost center budget performance", "pos": (564, 462, 692, 234),
+            {"type": "tableEx", "title": "Cost center budget performance", "pos": (564, 434, 692, 262),
              "roles": {"Values": [("dim_cost_center", "cost_center_name"), M + "Expense Budget",
                                   M + "Total Expenses", M + "Expense Budget Variance",
                                   M + "Budget Utilization %"]}},
@@ -288,18 +289,18 @@ PAGES = [
             {"type": "textbox", "title": "Revenue & Profitability Analysis", "pos": (24, 8, 796, 68), "text": True},
             {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
             {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_BU]},
-            {"type": "card", "title": "Total Revenue", "pos": (24, 80, 300, 96), "fields": [M + "Total Revenue"]},
-            {"type": "card", "title": "Gross Profit", "pos": (336, 80, 300, 96), "fields": [M + "Gross Profit"]},
-            {"type": "card", "title": "Operating Profit", "pos": (648, 80, 300, 96), "fields": [M + "Operating Profit"]},
-            {"type": "card", "title": "Revenue Attainment %", "pos": (960, 80, 296, 96), "fields": [M + "Revenue Attainment %"]},
-            {"type": "clusteredBarChart", "title": "Revenue by business unit", "pos": (24, 196, 440, 250),
+            {"type": "card", "title": "Total Revenue", "pos": (24, 88, 300, 96), "fields": [M + "Total Revenue"]},
+            {"type": "card", "title": "Gross Profit", "pos": (336, 88, 300, 96), "fields": [M + "Gross Profit"]},
+            {"type": "card", "title": "Operating Profit", "pos": (648, 88, 300, 96), "fields": [M + "Operating Profit"]},
+            {"type": "card", "title": "Revenue Attainment %", "pos": (960, 88, 296, 96), "fields": [M + "Revenue Attainment %"]},
+            {"type": "clusteredBarChart", "title": "Revenue by business unit", "pos": (24, 196, 440, 302),
              "roles": {"Category": [("dim_cost_center", "business_unit")], "Y": [M + "Total Revenue"]}},
-            {"type": "donutChart", "title": "Revenue share by region", "pos": (480, 196, 360, 250),
+            {"type": "donutChart", "title": "Revenue share by region", "pos": (476, 196, 364, 302),
              "roles": {"Category": [("dim_region", "region_name")], "Y": [M + "Total Revenue"]}},
-            {"type": "lineChart", "title": "Monthly gross and operating profit", "pos": (856, 196, 400, 250),
+            {"type": "lineChart", "title": "Monthly gross and operating profit", "pos": (852, 196, 404, 302),
              "roles": {"Category": [("dim_date", "full_date")],
                        "Y": [M + "Gross Profit", M + "Operating Profit"]}},
-            {"type": "tableEx", "title": "Business unit profitability", "pos": (24, 462, 1232, 234),
+            {"type": "tableEx", "title": "Business unit profitability", "pos": (24, 510, 1232, 186),
              "roles": {"Values": [("dim_cost_center", "business_unit"), M + "Total Revenue",
                                   M + "Gross Margin %", M + "Operating Profit",
                                   M + "Operating Margin %", M + "Revenue Contribution %",
@@ -313,17 +314,17 @@ PAGES = [
             {"type": "textbox", "title": "Expense & Cost Center Analysis", "pos": (24, 8, 796, 68), "text": True},
             {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
             {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_BU]},
-            {"type": "card", "title": "Total Expenses", "pos": (24, 80, 300, 96), "fields": [M + "Total Expenses"]},
-            {"type": "card", "title": "Expense YoY Growth %", "pos": (336, 80, 300, 96), "fields": [M + "Expense YoY Growth %"]},
-            {"type": "card", "title": "Operating Expenses", "pos": (648, 80, 300, 96), "fields": [M + "Operating Expenses"]},
-            {"type": "card", "title": "Budget Utilization %", "pos": (960, 80, 296, 96), "fields": [M + "Budget Utilization %"]},
-            {"type": "clusteredBarChart", "title": "Operating expenses by account", "pos": (24, 196, 480, 250),
+            {"type": "card", "title": "Total Expenses", "pos": (24, 88, 300, 96), "fields": [M + "Total Expenses"]},
+            {"type": "card", "title": "Expense YoY Growth %", "pos": (336, 88, 300, 96), "fields": [M + "Expense YoY Growth %"]},
+            {"type": "card", "title": "Operating Expenses", "pos": (648, 88, 300, 96), "fields": [M + "Operating Expenses"]},
+            {"type": "card", "title": "Budget Utilization %", "pos": (960, 88, 296, 96), "fields": [M + "Budget Utilization %"]},
+            {"type": "clusteredBarChart", "title": "Operating expenses by account", "pos": (24, 196, 480, 214),
              "roles": {"Category": [("dim_account", "account_name")], "Y": [M + "Operating Expenses"]}},
-            {"type": "clusteredBarChart", "title": "Total expenses by department", "pos": (516, 196, 440, 250),
+            {"type": "clusteredBarChart", "title": "Total expenses by department", "pos": (516, 196, 440, 214),
              "roles": {"Category": [("dim_cost_center", "department")], "Y": [M + "Total Expenses"]}},
-            {"type": "lineChart", "title": "Monthly total expenses", "pos": (968, 196, 288, 250),
+            {"type": "lineChart", "title": "Monthly total expenses", "pos": (968, 196, 288, 214),
              "roles": {"Category": [("dim_date", "full_date")], "Y": [M + "Total Expenses"]}},
-            {"type": "tableEx", "title": "Cost center spending against budget", "pos": (24, 462, 1232, 234),
+            {"type": "tableEx", "title": "Cost center spending against budget", "pos": (24, 422, 1232, 274),
              "roles": {"Values": [("dim_cost_center", "cost_center_name"), M + "Total Expenses",
                                   M + "Expense Budget", M + "Expense Budget Variance",
                                   M + "Expense Budget Variance %", M + "Budget Utilization %"]}},
@@ -355,8 +356,8 @@ THEME = {
         "label": {"fontSize": 10, "fontFace": "Segoe UI", "color": "#4B5A6A"},
     },
     "visualStyles": {
-        "*": {"*": {"background": [{"color": {"solid": {"color": "#FFFFFF"}}, "transparency": 0}],
-                    "border": [{"show": True, "color": {"solid": {"color": "#E9B994"}}}]}}
+        "*": {"*": {"background": [{"show": True, "color": {"solid": {"color": "#FFFFFF"}}, "transparency": 0}],
+                    "border": [{"show": True, "color": {"solid": {"color": "#E4DFD3"}}}]}}
     },
 }
 
@@ -506,6 +507,14 @@ def measures_tmdl() -> str:
         lines.append(f"\t\tdisplayFolder: {folder}")
         lines.append(f"\t\tlineageTag: {stable_id('measure:' + name)}")
         lines.append("")
+    # Card labels are text. Keep analytical measures numeric in tables and charts.
+    for metric, label in CARD_LABELS.items():
+        lines.extend([
+            f'\tmeasure {dax_quote_name(label)} = IF(ISBLANK([{metric}]), "N/A", FORMAT([{metric}], "0.0%;(0.0%);0.0%"))',
+            "\t\tisHidden",
+            f"\t\tlineageTag: {stable_id('measure:' + label)}",
+            "",
+        ])
     lines += [
         "\tpartition _Measures = m",
         "\t\tmode: import",
@@ -538,6 +547,10 @@ def field_projection(ref) -> dict:
     }
 
 
+def literal(value: str) -> dict:
+    return {"expr": {"Literal": {"Value": value}}}
+
+
 def title_object(text: str) -> dict:
     return {"title": [{"properties": {
         "show": {"expr": {"Literal": {"Value": "true"}}},
@@ -552,10 +565,18 @@ def visual_json(index: int, spec: dict) -> dict:
     visual: dict = {"visualType": spec["type"], "drillFilterOtherVisuals": True}
 
     if spec["type"] == "textbox":
-        visual["objects"] = {"general": [{"properties": {"paragraphs": [{"textRuns": [{
-            "value": spec["title"],
-            "textStyle": {"fontFamily": "Segoe UI Semibold", "fontSize": "20pt", "color": "#14282D"},
-        }]}]}}]}
+        visual["objects"] = {"general": [{"properties": {"paragraphs": [
+            {"textRuns": [{"value": value, "textStyle": {"fontFamily": font, "fontSize": size, "color": shade}}]}
+            for value, font, size, shade in [
+                (spec["title"], "Segoe UI Semibold", "18pt", "#F8F7F2"),
+                (PAGE_SUBTITLE, "Segoe UI", "10pt", "#E9B994"),
+            ]
+        ]}}]}
+        visual["visualContainerObjects"] = {
+            "background": [{"properties": {"show": literal("true"), "transparency": literal("0D"),
+                                           "color": {"solid": {"color": literal("'#14282D'")}}}}],
+            "border": [{"properties": {"show": literal("false")}}],
+        }
     elif spec["type"] == "slicer":
         table, column = spec["fields"][0]
         visual["query"] = {"queryState": {"Values": {"projections": [field_projection((table, column))]}}}
@@ -573,6 +594,8 @@ def visual_json(index: int, spec: dict) -> dict:
             }}}}]
     else:
         roles = spec.get("roles") or {"Values": spec["fields"]}
+        if spec["type"] == "card" and spec["title"] in CARD_LABELS:
+            roles = {"Values": [M + CARD_LABELS[spec["title"]]]}
         visual["query"] = {"queryState": {
             role: {"projections": [field_projection(ref) for ref in refs]} for role, refs in roles.items()
         }}
@@ -587,7 +610,31 @@ def visual_json(index: int, spec: dict) -> dict:
             # Format strings already scale to millions; stop Desktop scaling axes a second time.
             none = [{"properties": {"labelDisplayUnits": {"expr": {"Literal": {"Value": "1D"}}}}}]
             visual["objects"] = {"valueAxis": none, "labels": none}
+            if spec["type"] == "lineChart":
+                # One decimal: whole millions repeat on the axis ($2M, $2M) once slicers narrow the range.
+                visual["objects"]["valueAxis"] = [{"properties": {
+                    "labelDisplayUnits": literal("1D"), "labelPrecision": literal("1L")}}]
+            if spec["type"] == "donutChart":
+                visual["objects"]["labels"] = [{"properties": {
+                    "show": literal("true"), "labelStyle": literal("'Category, percent of total'"),
+                    "percentageLabelPrecision": literal("1L")}}]
+            if spec["type"] == "clusteredBarChart":
+                # Give long category names room, rank the bars, and print each value.
+                visual["objects"]["categoryAxis"] = [{"properties": {"maxMarginFactor": literal("45L")}}]
+                # Two series leave no room for both labels; showing only one would mislead.
+                visual["objects"]["labels"] = [{"properties": {"show": literal(str(len(roles["Y"]) == 1).lower()),
+                                                               "labelDisplayUnits": literal("1D")}}]
+                visual["query"]["sortDefinition"] = {
+                    "sort": [{"field": field_projection(roles["Y"][-1])["field"], "direction": "Descending"}],
+                    "isDefaultSort": False,
+                }
         if spec["type"] == "tableEx":
+            visual["objects"] = {"columnHeaders": [{"properties": {
+                "autoSizeColumnWidth": literal("true"), "columnAdjustment": literal("'growToFit'"),
+                "fontSize": literal("9D")}}],
+                "values": [{"properties": {"fontSize": literal("9D")}}],
+                "total": [{"properties": {"fontSize": literal("9D")}}],
+                "grid": [{"properties": {"rowPadding": literal("0D")}}]}
             rules = []
             for field in roles.get("Values", []):
                 if field not in (M + "Expense Budget Variance", M + "Expense Budget Variance %"):
@@ -608,7 +655,7 @@ def visual_json(index: int, spec: dict) -> dict:
                                  "metadata": projection["queryRef"]},
                 })
             if rules:
-                visual["objects"] = {"values": rules}
+                visual["objects"]["values"] += rules
 
     return {
         "$schema": f"{SCHEMA_BASE}/item/report/definition/visualContainer/2.0.0/schema.json",
@@ -664,6 +711,8 @@ def write_report() -> None:
             "displayOption": "FitToPage",
             "width": 1280,
             "height": 720,
+            "objects": {"background": [{"properties": {
+                "color": {"solid": {"color": literal("'#F8F7F2'")}}, "transparency": literal("0D")}}]},
         })
         for index, spec in enumerate(page["visuals"], start=1):
             visual_dir = page_dir / "visuals" / f"visual{index:02d}"

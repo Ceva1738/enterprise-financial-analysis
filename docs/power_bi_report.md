@@ -2,7 +2,7 @@
 
 The report has four pages. Each answers one set of business questions. Every page shares the same slicers, the same KPI card layout, and the same palette.
 
-> Status: the project files are generated and validated statically. They have **not** been opened in Power BI Desktop. See [`power_bi_build_notes.md`](power_bi_build_notes.md) for what is verified and what remains.
+> [Review the native PDF and screenshots](verification_report.md). The growth cards show N/A when the selected year has no prior period.
 
 ## Shared design
 

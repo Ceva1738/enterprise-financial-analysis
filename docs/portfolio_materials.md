@@ -50,7 +50,7 @@ Full diagram: [`architecture.md`](architecture.md).
 
 **Reporting.** The Power BI model has 20 measures: profitability, budget, variance, time intelligence, and contribution. Measures use a single sign convention (favorable is positive) and return blank rather than an error when a denominator is zero. The four report pages answer: how performance compares with plan (Executive Overview), where spending exceeds budget (Budget & Variance), which business units and regions make money (Revenue & Profitability), and what drives cost (Expense & Cost Center).
 
-**Limitations.** The data is synthetic and monthly. The Power BI files were generated and validated statically but not yet opened in Power BI Desktop. Variance table conditional formatting is authored but native rendering is unverified; button navigation is deferred. See [`limitations_and_backlog.md`](limitations_and_backlog.md).
+**Limitations.** Synthetic monthly data. The exported PDF shows the visible rows of scrolling tables.
 
 ## Insights from the synthetic dataset
 
@@ -69,7 +69,7 @@ Use these as written, or trim them. They describe a portfolio project, not emplo
 - Built a reproducible Python ETL pipeline (pandas, SQLAlchemy) that validates synthetic ledger and budget data, routes rejected rows with reasons, and loads a PostgreSQL star schema without duplicating records on re-runs.
 - Wrote SQL reporting views and six analysis queries using CTEs, window functions, and conditional aggregation to answer budget-versus-actual and margin questions.
 - Reconciled warehouse totals against an independent recomputation from the raw files; revenue, cost, profit, budget, and variance figures match within $0.05 across three fiscal years.
-- Designed a Power BI semantic model with 20 DAX measures and four report pages, generated as a text-based project for version control; report validation in Power BI Desktop is listed as pending.
+- Built and tested four Power BI report pages with 20 numeric measures and PostgreSQL reconciliation.
 - Configured a GitHub Actions workflow to run the test suite against a PostgreSQL 16 service container on every push and pull request.
 
 ## GitHub repository
@@ -82,7 +82,7 @@ Use these as written, or trim them. They describe a portfolio project, not emplo
 
 ## Dashboard previews
 
-Power BI screenshots and a PDF export require Power BI Desktop, which has not been run for this project. Add them after the manual steps in [`power_bi_build_notes.md`](power_bi_build_notes.md). Label them "Synthetic data" and do not add them to the portfolio before they have been checked.
+[Desktop screenshots and PDF](verification_report.md) use synthetic data.
 
 ## Portfolio integration
 

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "visual09",
   "position": {
-    "x": 480,
+    "x": 476,
     "y": 196,
     "z": 9,
-    "height": 250,
-    "width": 360,
+    "height": 302,
+    "width": 364,
     "tabOrder": 9
   },
   "visual": {
@@ -103,10 +103,24 @@
       "labels": [
         {
           "properties": {
-            "labelDisplayUnits": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "true"
+                }
+              }
+            },
+            "labelStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Category, percent of total'"
+                }
+              }
+            },
+            "percentageLabelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
                 }
               }
             }

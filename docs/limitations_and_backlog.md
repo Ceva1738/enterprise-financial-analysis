@@ -19,8 +19,8 @@
 
 ### Power BI
 
-- **Not opened in Power BI Desktop in the build environment.** Files are generated and validated statically. See [`power_bi_build_notes.md`](power_bi_build_notes.md) for the remaining checks.
-- **Variance conditional formatting is authored.** Native rendering must still be verified.
+- Desktop refresh and saved-model persistence were checked locally. New checkouts require a refresh.
+- Favorable and unfavorable variance colors were checked on the two cost center tables.
 - **No button navigation, drill-through, tooltips, or bookmarks.**
 - **Year-over-year and YTD measures require a single fiscal year** in the filter context. They are blank otherwise by design.
 - **Business-unit margins exclude corporate shared costs.** Corporate Shared has no revenue, so its costs appear only in company-level operating profit.

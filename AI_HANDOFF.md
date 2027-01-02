@@ -1,5 +1,29 @@
 # AI Handoff — Enterprise Financial Performance & Budget Analysis
 
+## Desktop acceptance · 1 January 2027
+
+After a PostgreSQL refresh in Power BI Desktop 2.161, the test copy was saved, closed and reopened in a new Desktop process. Queries against the reopened model returned the same counts and annual totals before another refresh. The checked-in PBIP intentionally excludes local caches and credentials. A new checkout needs the existing database-specific login and an initial refresh.
+
+The reopened model contained 8,776 actuals, 8,781 budgets, 36 months, 11 cost centers, nine accounts and four regions. FY2025 revenue of $345,595,550.34 less $295,863,213.50 expenses produced $49,732,336.84 operating profit. Expenses were $3,392,032.17 over the $292,471,181.33 budget. Revenue grew 3.6%. Gross and operating margin were 45.8% and 14.4%.
+
+The fiscal year defaults to 2025. Region, Department and Business Unit default to All. Selecting FY2023 synchronized across pages and the [revenue](evidence/FNA.png) and [expense](evidence/FNA2.png) growth cards both displayed N/A. The [Operations](evidence/Fops.png) filter narrowed budget and actuals. [Consumer Products](evidence/Funit.png) carried over from Revenue to Expenses. [North America](evidence/Freg.png) reduced FY2023 revenue to $132.4M. Variance amounts use thousands with parentheses for unfavorable results. The cost center tables show favorable and unfavorable colors.
+
+One redundant refresh request left a progress dialog open in a test session. A clean session completed a single refresh, saved and reopened successfully. The earlier dimAccount cycle did not recur. Its historical trigger is unknown.
+
+Local tests — 114 passed locally, 10 database integration checks skipped. The ten local skips are seven pipeline tests and three reconciliation tests. They need a writable disposable database. The local run left DATABASE_URL unset to protect deployed project tables. For an independent rerun use an isolated finance_portfolio_test database and run python -m pytest -q -rs. The GitHub Actions job uses its own PostgreSQL service.
+
+[Verification report](docs/verification_report.md) · [CI history](https://github.com/Ceva1738/enterprise-financial-analysis/actions)
+
+Next steps
+
+1. Check the hosted workflow for the exact commit under review. Keep local and hosted test counts separate.
+2. After any model change, refresh once, wait for completion, save, reopen and compare the counts above before refreshing again.
+3. Repeat the first-year and 2025 slicer checks and replace the PDF and screenshots if report output changes.
+
+## Historical context
+
+Earlier entries below describe previous builds. The Desktop results above supersede all pending refresh and export notes.
+
 Last updated: 2027-01-01.
 
 

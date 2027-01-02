@@ -87,3 +87,8 @@ Reconciliation tests live in `tests/test_reconciliation.py`. They cover annual r
 - Every measure has a `///` description in the TMDL, which Power BI shows as a tooltip.
 
 Review note: category measures use KEEPFILTERS to respect existing category context. Prior-year measures preserve the fiscal periods selected, including month-end or quarter contexts. Native DAX evaluation remains a Desktop QA requirement.
+
+
+## Card labels
+
+Revenue YoY Card and Expense YoY Card are hidden text helpers. They format the existing numeric YoY measures or return N/A for missing comparisons.

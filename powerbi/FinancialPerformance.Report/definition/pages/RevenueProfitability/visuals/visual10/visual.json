@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "visual10",
   "position": {
-    "x": 856,
+    "x": 852,
     "y": 196,
     "z": 10,
-    "height": 250,
-    "width": 400,
+    "height": 302,
+    "width": 404,
     "tabOrder": 10
   },
   "visual": {
@@ -108,6 +108,13 @@
               "expr": {
                 "Literal": {
                   "Value": "1D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
                 }
               }
             }

@@ -128,6 +128,14 @@ table _Measures
 		displayFolder: Contribution
 		lineageTag: bf19ac71-7f1e-57ab-8edc-5d6d98d7a7d9
 
+	measure 'Revenue YoY Card' = IF(ISBLANK([Revenue YoY Growth %]), "N/A", FORMAT([Revenue YoY Growth %], "0.0%;(0.0%);0.0%"))
+		isHidden
+		lineageTag: 5a138b4b-4f0e-5db0-911a-4d86fdc40348
+
+	measure 'Expense YoY Card' = IF(ISBLANK([Expense YoY Growth %]), "N/A", FORMAT([Expense YoY Growth %], "0.0%;(0.0%);0.0%"))
+		isHidden
+		lineageTag: 92f7e024-2bbd-51b3-87b2-98f5b052ff66
+
 	partition _Measures = m
 		mode: import
 		source =

@@ -1,5 +1,17 @@
 # Technical Walkthrough and Interview Guide
 
+## Desktop acceptance · 1 January 2027
+
+After a PostgreSQL refresh in Power BI Desktop 2.161, the test copy was saved, closed and reopened in a new Desktop process. Queries against the reopened model returned the same counts and annual totals before another refresh. The checked-in PBIP intentionally excludes local caches and credentials. A new checkout needs the existing database-specific login and an initial refresh.
+
+The reopened model contained 8,776 actuals, 8,781 budgets, 36 months, 11 cost centers, nine accounts and four regions. FY2025 revenue of $345,595,550.34 less $295,863,213.50 expenses produced $49,732,336.84 operating profit. Expenses were $3,392,032.17 over the $292,471,181.33 budget. Revenue grew 3.6%. Gross and operating margin were 45.8% and 14.4%.
+
+The fiscal year defaults to 2025. Region, Department and Business Unit default to All. Selecting FY2023 synchronized across pages and the [revenue](evidence/FNA.png) and [expense](evidence/FNA2.png) growth cards both displayed N/A. The [Operations](evidence/Fops.png) filter narrowed budget and actuals. [Consumer Products](evidence/Funit.png) carried over from Revenue to Expenses. [North America](evidence/Freg.png) reduced FY2023 revenue to $132.4M. Variance amounts use thousands with parentheses for unfavorable results. The cost center tables show favorable and unfavorable colors.
+
+One redundant refresh request left a progress dialog open in a test session. A clean session completed a single refresh, saved and reopened successfully. The earlier dimAccount cycle did not recur. Its historical trigger is unknown.
+
+[Verification evidence](verification_report.md)
+
 This guide explains how the project works, why each part exists, and how to reproduce it. It also includes interview questions with answers specific to this project. Read it before you present the work, and be able to explain each section in your own words.
 
 All data is synthetic. Do not describe the figures as real company results.
@@ -25,7 +37,7 @@ See [`architecture.md`](architecture.md) for the diagram.
 | Load | `load.load_warehouse` | Runs the schema and view scripts, then loads all tables in one transaction. A failure rolls everything back. |
 | Summarize | `run_pipeline.run_pipeline` | Returns row counts, rejection reasons, and control totals. Tests compare these totals with the database. |
 
-Re-running the pipeline is safe. The schema is dropped and recreated, then reloaded, so repeated runs replace data instead of appending duplicates. A test checks this.
+The full load replaces project tables. Run write-based verification in a disposable project database.
 
 ## 3. Why PostgreSQL
 
@@ -233,10 +245,10 @@ Filter context. A measure is calculated for each visual's filter context, so `CA
 A PBIP project is plain text, so it can be reviewed in Git. Generating it from one script keeps the measures in a single diff-friendly place and lets a test check that every visual field exists. The tradeoff is that the generator must be updated when the model changes. The README and build notes say so.
 
 **15. What did you not verify?**
-I did not open the report in Power BI Desktop, because it isn't available in my build environment. The project passes Microsoft's report schemas and the TMDL parses, and the notes list exactly which Desktop checks remain. I would not call the report tested until someone opens and refreshes it.
+The Desktop checks passed. Ten local integration tests were skipped because they require a disposable database. The static PDF shows only visible table rows.
 
 **16. What are the main limitations?**
-The data is synthetic and monthly. The full reload does not scale to large volumes. Fiscal year equals calendar year. Business-unit margins exclude corporate shared costs, which are reported separately. Variance colors are authored and need native verification; button navigation is not yet in the report.
+The data is synthetic and monthly. The full reload does not scale to large volumes. Fiscal year equals calendar year. Business-unit margins exclude corporate shared costs, which are reported separately. Variance colors were checked in Desktop; button navigation is not yet in the report.
 
 **17. What would you change for production?**
 Incremental loading with a change-detection key, a staging area for rejects with a review workflow, schema migrations instead of drop-and-recreate, secrets from a secret store instead of `.env`, and row-level security in the semantic model for department access.
