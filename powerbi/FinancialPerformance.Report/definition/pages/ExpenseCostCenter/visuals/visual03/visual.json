@@ -3,9 +3,9 @@
   "name": "visual03",
   "position": {
     "x": 1048,
-    "y": 12,
+    "y": 8,
     "z": 3,
-    "height": 56,
+    "height": 68,
     "width": 208,
     "tabOrder": 3
   },
@@ -21,14 +21,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_cost_center"
+                      "Entity": "Dim Cost Center"
                     }
                   },
-                  "Property": "business_unit"
+                  "Property": "Business Unit"
                 }
               },
-              "queryRef": "dim_cost_center.business_unit",
-              "nativeQueryRef": "business_unit"
+              "queryRef": "Dim Cost Center.Business Unit",
+              "nativeQueryRef": "Business Unit"
             }
           ]
         }
@@ -48,6 +48,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "finance-business_unit",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

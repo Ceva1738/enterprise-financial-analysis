@@ -21,6 +21,7 @@ not been opened in Power BI Desktop in this environment. See docs/power_bi_build
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from pathlib import Path
 
@@ -37,7 +38,51 @@ THEME_FILE = "FinancialPerformanceTheme.json"
 # Number formats (consistent across all measures)
 # ---------------------------------------------------------------------------
 FMT_CURRENCY_M = '$#,0.0,,"M";($#,0.0,,"M");$0.0"M"'  # millions, negatives in parentheses
+FMT_CURRENCY_K = '$#,##0,"K";($#,##0,"K");$0"K"'  # thousands, for small variances
 FMT_PERCENT = "0.0%;(0.0%);0.0%"
+
+# ---------------------------------------------------------------------------
+# Business-facing names. PostgreSQL keeps snake_case (Power Query items and
+# sourceColumn); only what report users see is renamed. Hidden columns keep
+# their database names.
+# ---------------------------------------------------------------------------
+TABLE_NAMES = {
+    "dim_date": "Dim Date", "dim_cost_center": "Dim Cost Center", "dim_account": "Dim Account",
+    "dim_region": "Dim Region", "fact_actuals": "Fact Actuals", "fact_budget": "Fact Budget",
+}
+COLUMN_NAMES = {
+    ("dim_date", "full_date"): "Month Ending", ("dim_date", "fiscal_year"): "Fiscal Year",
+    ("dim_date", "month_name"): "Month", ("dim_date", "fiscal_quarter"): "Fiscal Quarter",
+    ("dim_cost_center", "cost_center_code"): "Cost Center Code",
+    ("dim_cost_center", "cost_center_name"): "Cost Center",
+    ("dim_cost_center", "department"): "Department",
+    ("dim_cost_center", "business_unit"): "Business Unit",
+    ("dim_account", "account_name"): "Account",
+    ("dim_account", "account_category"): "Account Category",
+    ("dim_region", "region_name"): "Region",
+}
+DEFAULT_YEAR = 2025  # latest complete fiscal year; YoY and YTD need a single year
+
+
+def table_name(table: str) -> str:
+    return TABLE_NAMES.get(table, table)
+
+
+def column_name(table: str, column: str) -> str:
+    return COLUMN_NAMES.get((table, column), column)
+
+
+def tmdl_name(name: str) -> str:
+    return name if name.replace("_", "").isalnum() else f"'{name}'"
+
+
+def model_dax(expression: str) -> str:
+    """Rewrite snake_case table and column references to the model's business names."""
+    def replace(match: re.Match) -> str:
+        table, column = match.group(1), match.group(2)
+        reference = f"'{table_name(table)}'"
+        return reference + (f"[{column_name(table, column)}]" if column else "")
+    return re.sub(r"\b((?:dim|fact)_[a-z_]+)(?:\[(\w+)\])?", replace, expression)
 
 # ---------------------------------------------------------------------------
 # Semantic model: tables and the Power Query source for each (PostgreSQL views/tables)
@@ -48,9 +93,9 @@ TABLES: dict[str, dict] = {
         "data_category": "Time",
         "columns": [
             ("date_key", "int64", None, True, None),
-            ("full_date", "dateTime", "dd-MMM-yyyy", False, None),
+            ("full_date", "dateTime", "MMM yyyy", False, None),
             ("fiscal_year", "int64", "0", False, None),
-            ("fiscal_period", "int64", "0", False, None),
+            ("fiscal_period", "int64", "0", True, None),
             ("month_name", "string", None, False, "fiscal_period"),
             ("fiscal_quarter", "int64", "0", False, None),
         ],
@@ -83,7 +128,7 @@ TABLES: dict[str, dict] = {
             ("cost_center_key", "int64", None, True, None),
             ("region_key", "int64", None, True, None),
             ("account_key", "int64", None, True, None),
-            ("amount", "decimal", FMT_CURRENCY_M, False, None),
+            ("amount", "decimal", FMT_CURRENCY_M, True, None),
         ],
     },
     "fact_budget": {
@@ -92,7 +137,7 @@ TABLES: dict[str, dict] = {
             ("cost_center_key", "int64", None, True, None),
             ("region_key", "int64", None, True, None),
             ("account_key", "int64", None, True, None),
-            ("budget_amount", "decimal", FMT_CURRENCY_M, False, None),
+            ("budget_amount", "decimal", FMT_CURRENCY_M, True, None),
         ],
     },
 }
@@ -141,7 +186,7 @@ MEASURES = [
     ("Expense Budget", 'CALCULATE(SUM(fact_budget[budget_amount]), KEEPFILTERS(dim_account[account_category] <> "Revenue"))',
      FMT_CURRENCY_M, "Budget", "Budgeted cost of goods sold plus operating expenses."),
     ("Expense Budget Variance", "[Expense Budget] - [Total Expenses]",
-     FMT_CURRENCY_M, "Budget", "Budget minus actual expenditure. Positive is favorable (spent less than planned)."),
+     FMT_CURRENCY_K, "Budget", "Budget minus actual expenditure. Positive is favorable (spent less than planned)."),
     ("Expense Budget Variance %", "DIVIDE([Expense Budget Variance], [Expense Budget])",
      FMT_PERCENT, "Budget", "Expense budget variance as a share of the expense budget. Positive is favorable."),
     ("Budget Utilization %", "DIVIDE([Total Expenses], [Expense Budget])",
@@ -190,8 +235,8 @@ PAGES = [
         "visuals": [
             {"type": "textbox", "title": "Executive Financial Overview", "pos": (24, 12, 800, 40),
              "text": True},
-            {"type": "slicer", "pos": (832, 12, 200, 56), "fields": [SLICER_YEAR]},
-            {"type": "slicer", "pos": (1048, 12, 208, 56), "fields": [SLICER_REGION]},
+            {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
+            {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_REGION]},
             {"type": "card", "title": "Total Revenue", "pos": (24, 80, 200, 96), "fields": [M + "Total Revenue"]},
             {"type": "card", "title": "Revenue YoY Growth %", "pos": (236, 80, 200, 96), "fields": [M + "Revenue YoY Growth %"]},
             {"type": "card", "title": "Total Expenses", "pos": (448, 80, 200, 96), "fields": [M + "Total Expenses"]},
@@ -212,8 +257,8 @@ PAGES = [
         "display": "Budget & Variance",
         "visuals": [
             {"type": "textbox", "title": "Budget & Variance Analysis", "pos": (24, 12, 800, 40), "text": True},
-            {"type": "slicer", "pos": (832, 12, 200, 56), "fields": [SLICER_YEAR]},
-            {"type": "slicer", "pos": (1048, 12, 208, 56), "fields": [SLICER_DEPARTMENT]},
+            {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
+            {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_DEPARTMENT]},
             {"type": "card", "title": "Expense Budget", "pos": (24, 80, 232, 96), "fields": [M + "Expense Budget"]},
             {"type": "card", "title": "Actual Expenditure", "pos": (268, 80, 232, 96), "fields": [M + "Total Expenses"]},
             {"type": "card", "title": "Budget Variance (favorable +)", "pos": (512, 80, 232, 96), "fields": [M + "Expense Budget Variance"]},
@@ -239,8 +284,8 @@ PAGES = [
         "display": "Revenue & Profitability",
         "visuals": [
             {"type": "textbox", "title": "Revenue & Profitability Analysis", "pos": (24, 12, 800, 40), "text": True},
-            {"type": "slicer", "pos": (832, 12, 200, 56), "fields": [SLICER_YEAR]},
-            {"type": "slicer", "pos": (1048, 12, 208, 56), "fields": [SLICER_BU]},
+            {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
+            {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_BU]},
             {"type": "card", "title": "Total Revenue", "pos": (24, 80, 300, 96), "fields": [M + "Total Revenue"]},
             {"type": "card", "title": "Gross Profit", "pos": (336, 80, 300, 96), "fields": [M + "Gross Profit"]},
             {"type": "card", "title": "Operating Profit", "pos": (648, 80, 300, 96), "fields": [M + "Operating Profit"]},
@@ -264,8 +309,8 @@ PAGES = [
         "display": "Expense & Cost Center",
         "visuals": [
             {"type": "textbox", "title": "Expense & Cost Center Analysis", "pos": (24, 12, 800, 40), "text": True},
-            {"type": "slicer", "pos": (832, 12, 200, 56), "fields": [SLICER_YEAR]},
-            {"type": "slicer", "pos": (1048, 12, 208, 56), "fields": [SLICER_BU]},
+            {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
+            {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_BU]},
             {"type": "card", "title": "Total Expenses", "pos": (24, 80, 300, 96), "fields": [M + "Total Expenses"]},
             {"type": "card", "title": "Expense YoY Growth %", "pos": (336, 80, 300, 96), "fields": [M + "Expense YoY Growth %"]},
             {"type": "card", "title": "Operating Expenses", "pos": (648, 80, 300, 96), "fields": [M + "Operating Expenses"]},
@@ -372,12 +417,15 @@ def write_semantic_model() -> None:
         "\tculture: en-US",
         "\tdefaultPowerBIDataSourceVersion: powerBI_V3",
         "\tsourceQueryCulture: en-US",
+        "\tdiscourageImplicitMeasures",
         "\tdataAccessOptions",
         "\t\tlegacyRedirects",
         "\t\treturnErrorValuesAsNull",
         "",
+        "\tannotation __PBI_TimeIntelligenceEnabled = 0",
+        "",
     ]
-    model_lines += [f"ref table {name}" for name in list(TABLES) + ["_Measures"]]
+    model_lines += [f"ref table {tmdl_name(table_name(name))}" for name in list(TABLES) + ["_Measures"]]
     model_lines += ["", "ref expression ServerName", "ref expression DatabaseName", ""]
     write_text(definition / "model.tmdl", "\n".join(model_lines))
 
@@ -385,34 +433,34 @@ def write_semantic_model() -> None:
     for from_table, from_col, to_table, to_col in RELATIONSHIPS:
         rel_lines += [
             f"relationship {from_table}_{to_table}_{from_col}",
-            f"\tfromColumn: {from_table}.{from_col}",
-            f"\ttoColumn: {to_table}.{to_col}",
+            f"\tfromColumn: {tmdl_name(table_name(from_table))}.{tmdl_name(column_name(from_table, from_col))}",
+            f"\ttoColumn: {tmdl_name(table_name(to_table))}.{tmdl_name(column_name(to_table, to_col))}",
             "",
         ]
     write_text(definition / "relationships.tmdl", "\n".join(rel_lines))
 
     tables_dir = definition / "tables"
     for name, spec in TABLES.items():
-        write_text(tables_dir / f"{name}.tmdl", table_tmdl(name, spec))
+        write_text(tables_dir / f"{table_name(name)}.tmdl", table_tmdl(name, spec))
     write_text(tables_dir / "_Measures.tmdl", measures_tmdl())
 
 
 def table_tmdl(name: str, spec: dict) -> str:
-    lines = [f"table {name}"]
+    lines = [f"table {tmdl_name(table_name(name))}"]
     if spec.get("data_category"):
         lines.append(f"\tdataCategory: {spec['data_category']}")
     lines.append(f"\tlineageTag: {stable_id('table:' + name)}")
     lines.append("")
     for column, data_type, fmt, hidden, sort_by in spec["columns"]:
-        lines.append(f"\tcolumn {column}")
+        lines.append(f"\tcolumn {tmdl_name(column_name(name, column))}")
         lines.append(f"\t\tdataType: {data_type}")
         if fmt:
             lines.append(f'\t\tformatString: {fmt}')
         if hidden:
             lines.append("\t\tisHidden")
         if sort_by:
-            lines.append(f"\t\tsortByColumn: {sort_by}")
-        lines.append("\t\tsummarizeBy: none" if data_type != "decimal" else "\t\tsummarizeBy: sum")
+            lines.append(f"\t\tsortByColumn: {tmdl_name(column_name(name, sort_by))}")
+        lines.append("\t\tsummarizeBy: none")
         lines.append(f"\t\tsourceColumn: {column}")
         lines.append(f"\t\tlineageTag: {stable_id(f'column:{name}.{column}')}")
         lines.append("")
@@ -424,7 +472,7 @@ def partition_tmdl(table: str) -> list[str]:
     """Power Query (M) partition that imports one PostgreSQL table or view."""
     item = SOURCE_ITEM[table]
     return [
-        f"\tpartition {table} = m",
+        f"\tpartition {tmdl_name(table_name(table))} = m",
         "\t\tmode: import",
         "\t\tsource =",
         "\t\t\tlet",
@@ -441,10 +489,17 @@ def measures_tmdl() -> str:
         "table _Measures",
         f"\tlineageTag: {stable_id('table:_Measures')}",
         "",
+        "\tcolumn Placeholder",
+        "\t\tdataType: string",
+        "\t\tisHidden",
+        "\t\tsummarizeBy: none",
+        "\t\tsourceColumn: Placeholder",
+        f"\t\tlineageTag: {stable_id('column:_Measures.Placeholder')}",
+        "",
     ]
     for name, expression, fmt, folder, description in MEASURES:
         lines.append(f"\t/// {description}")
-        lines.append(f"\tmeasure {dax_quote_name(name)} = {expression}")
+        lines.append(f"\tmeasure {dax_quote_name(name)} = {model_dax(expression)}")
         lines.append(f"\t\tformatString: {fmt}")
         lines.append(f"\t\tdisplayFolder: {folder}")
         lines.append(f"\t\tlineageTag: {stable_id('measure:' + name)}")
@@ -473,7 +528,7 @@ def field_projection(ref) -> dict:
             "queryRef": f"_Measures.{name}",
             "nativeQueryRef": name,
         }
-    table, column = ref
+    table, column = table_name(ref[0]), column_name(*ref)
     return {
         "field": {"Column": {"Expression": {"SourceRef": {"Entity": table}}, "Property": column}},
         "queryRef": f"{table}.{column}",
@@ -503,12 +558,29 @@ def visual_json(index: int, spec: dict) -> dict:
         table, column = spec["fields"][0]
         visual["query"] = {"queryState": {"Values": {"projections": [field_projection((table, column))]}}}
         visual["objects"] = {"data": [{"properties": {"mode": {"expr": {"Literal": {"Value": "'Dropdown'"}}}}}]}
+        visual["syncGroup"] = {"groupName": f"finance-{column}", "fieldChanges": True, "filterChanges": True}
+        if (table, column) == SLICER_YEAR:
+            visual["objects"]["general"] = [{"properties": {"filter": {"filter": {
+                "Version": 2,
+                "From": [{"Name": "d", "Entity": table_name(table), "Type": 0}],
+                "Where": [{"Condition": {"In": {
+                    "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "d"}},
+                                                "Property": column_name(table, column)}}],
+                    "Values": [[{"Literal": {"Value": f"{DEFAULT_YEAR}L"}}]],
+                }}}],
+            }}}}]
     else:
         roles = spec.get("roles") or {"Values": spec["fields"]}
         visual["query"] = {"queryState": {
             role: {"projections": [field_projection(ref) for ref in refs]} for role, refs in roles.items()
         }}
         visual["visualContainerObjects"] = title_object(spec["title"])
+        if spec["type"] == "card":
+            # The title already names the KPI; a second category label crowds the card.
+            visual["objects"] = {
+                "categoryLabels": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}],
+                "labels": [{"properties": {"labelDisplayUnits": {"expr": {"Literal": {"Value": "1D"}}}}}],
+            }
         if spec["type"] == "tableEx":
             rules = []
             for field in roles.get("Values", []):

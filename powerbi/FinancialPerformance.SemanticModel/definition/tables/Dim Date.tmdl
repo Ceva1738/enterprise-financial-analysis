@@ -1,4 +1,4 @@
-table dim_date
+table 'Dim Date'
 	dataCategory: Time
 	lineageTag: e48b97df-9c04-5826-b0ad-72c45faefc9a
 
@@ -9,14 +9,14 @@ table dim_date
 		sourceColumn: date_key
 		lineageTag: 2cac0ffc-4605-5734-b82b-c35c4f26a2a8
 
-	column full_date
+	column 'Month Ending'
 		dataType: dateTime
-		formatString: dd-MMM-yyyy
+		formatString: MMM yyyy
 		summarizeBy: none
 		sourceColumn: full_date
 		lineageTag: c8971341-1309-5c25-af59-7f803ff8773e
 
-	column fiscal_year
+	column 'Fiscal Year'
 		dataType: int64
 		formatString: 0
 		summarizeBy: none
@@ -26,25 +26,26 @@ table dim_date
 	column fiscal_period
 		dataType: int64
 		formatString: 0
+		isHidden
 		summarizeBy: none
 		sourceColumn: fiscal_period
 		lineageTag: 87afef9b-9227-5d25-8c78-1b1392548a5a
 
-	column month_name
+	column Month
 		dataType: string
 		sortByColumn: fiscal_period
 		summarizeBy: none
 		sourceColumn: month_name
 		lineageTag: 0667220b-1ece-57e3-a7fa-02baeb4faaa6
 
-	column fiscal_quarter
+	column 'Fiscal Quarter'
 		dataType: int64
 		formatString: 0
 		summarizeBy: none
 		sourceColumn: fiscal_quarter
 		lineageTag: 63d5abb6-d968-5bb9-9aae-a7df9231aed4
 
-	partition dim_date = m
+	partition 'Dim Date' = m
 		mode: import
 		source =
 			let

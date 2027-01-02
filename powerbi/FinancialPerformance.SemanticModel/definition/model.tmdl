@@ -2,16 +2,19 @@ model Model
 	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	sourceQueryCulture: en-US
+	discourageImplicitMeasures
 	dataAccessOptions
 		legacyRedirects
 		returnErrorValuesAsNull
 
-ref table dim_date
-ref table dim_cost_center
-ref table dim_account
-ref table dim_region
-ref table fact_actuals
-ref table fact_budget
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table 'Dim Date'
+ref table 'Dim Cost Center'
+ref table 'Dim Account'
+ref table 'Dim Region'
+ref table 'Fact Actuals'
+ref table 'Fact Budget'
 ref table _Measures
 
 ref expression ServerName

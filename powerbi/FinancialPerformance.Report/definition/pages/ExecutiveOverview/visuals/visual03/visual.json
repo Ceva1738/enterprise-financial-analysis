@@ -3,9 +3,9 @@
   "name": "visual03",
   "position": {
     "x": 1048,
-    "y": 12,
+    "y": 8,
     "z": 3,
-    "height": 56,
+    "height": 68,
     "width": 208,
     "tabOrder": 3
   },
@@ -21,14 +21,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_region"
+                      "Entity": "Dim Region"
                     }
                   },
-                  "Property": "region_name"
+                  "Property": "Region"
                 }
               },
-              "queryRef": "dim_region.region_name",
-              "nativeQueryRef": "region_name"
+              "queryRef": "Dim Region.Region",
+              "nativeQueryRef": "Region"
             }
           ]
         }
@@ -48,6 +48,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "finance-region_name",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

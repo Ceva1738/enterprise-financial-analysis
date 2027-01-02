@@ -21,14 +21,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_date"
+                      "Entity": "Dim Date"
                     }
                   },
-                  "Property": "full_date"
+                  "Property": "Month Ending"
                 }
               },
-              "queryRef": "dim_date.full_date",
-              "nativeQueryRef": "full_date"
+              "queryRef": "Dim Date.Month Ending",
+              "nativeQueryRef": "Month Ending"
             }
           ]
         },

@@ -21,14 +21,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_region"
+                      "Entity": "Dim Region"
                     }
                   },
-                  "Property": "region_name"
+                  "Property": "Region"
                 }
               },
-              "queryRef": "dim_region.region_name",
-              "nativeQueryRef": "region_name"
+              "queryRef": "Dim Region.Region",
+              "nativeQueryRef": "Region"
             }
           ]
         },

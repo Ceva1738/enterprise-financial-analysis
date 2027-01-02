@@ -10,10 +10,10 @@ The report has four pages. Each answers one set of business questions. Every pag
 |---|---|
 | Canvas | 1280 × 720, fit to page |
 | Title | Text box at the top left of each page |
-| Slicers | Top right. Fiscal year is on every page. The second slicer changes by page: region, department, or business unit. |
+| Slicers | Top right. Fiscal year is on every page. The second slicer changes by page: region, department, or business unit. Year defaults to 2025 so YoY and YTD cards have a value; clear it to see all years. Slicers on the same field stay in sync across pages. |
 | KPI cards | Top row, one measure per card, with a plain-English title |
 | Palette | Deep Teal for primary series, Champagne and Sage for secondary series, Slate for neutral elements. Green and brick red mark favorable and unfavorable results. |
-| Number format | Currency in millions (`$345.6M`), negatives in parentheses, percentages to one decimal place |
+| Number format | Currency in millions (`$345.6M`), expense variance in thousands (`($8K)` style), negatives in parentheses, percentages to one decimal place |
 | Navigation | Native page tabs. Button-based navigation is in the backlog. |
 
 ## Page 1: Executive Overview

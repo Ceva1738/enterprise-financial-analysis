@@ -4,48 +4,52 @@ Last updated: 2027-01-01.
 
 ## Current project status
 
-- Python ETL (`pipeline/`), validation, metrics, PostgreSQL load, Power BI PBIP project (4 pages, 7 tables, 20 measures, 8 relationships) and CI already exist.
-- Local test run after this session's change: 103 passed, 10 skipped (PostgreSQL-only tests run in CI).
-- Power BI Desktop has not been opened by an agent.
+- Python ETL (`pipeline/`), validation, PostgreSQL load, Power BI PBIP project (4 pages, 45 visuals, 20 measures, 8 relationships) and CI.
+- Power BI presentation audit applied to the generated source. Power BI Desktop has **not** been opened by an agent, so nothing visual is verified.
 
-## Completed tasks (this session)
+## Completed tasks (2027-01-01)
 
-1. Inspected repo state: clone was clean, no other agent's uncommitted work.
-2. Diagnosed a failing test (`test_generator_reproduces_committed_project`). Cause: Windows `core.autocrlf=true` wrote CRLF to committed LF files, so byte comparisons failed.
-3. Added `.gitattributes` (`* text=auto eol=lf`) and restored tracked files with LF endings. Tests now pass locally.
+1. Fixed a Windows-only test failure (CRLF) with `.gitattributes`.
+2. Renamed report-facing tables and columns to business names; PostgreSQL names are unchanged (`sourceColumn`, Power Query `Item`).
+3. Hid fact amount columns and `fiscal_period`, set `summarizeBy: none`, added `discourageImplicitMeasures`, disabled auto date tables. `_Measures` already existed with display folders; declared its hidden placeholder column.
+4. Slicers: one size (208x68, previously 56 high), aligned, synced by field; year defaults to 2025 so YoY/YTD cards are not blank on open.
+5. Cards: removed the duplicate category label and disabled extra display-unit scaling.
+6. Formats: month axis `MMM yyyy`; Expense Budget Variance in thousands (variances as small as $1 showed as `$0.0M`).
+7. Added tests for business names, DAX references in the generated model, layout overlap and slicer size.
+8. Data checks against the CSVs: no duplicate fact grain, no orphan keys, dimension keys unique, control totals match validated source (23 actuals and 3 budget rows rejected). This was a one-off script; `tests/` also covers reconciliation.
 
-## Outstanding tasks (not started this session)
+## Outstanding tasks
 
-- Business-friendly display names across Power BI visuals, slicers and tooltips (same pattern as the Retail project: `DISPLAY` map, snake_case `sourceColumn`).
-- Move the 20 DAX measures into a dedicated measures table (`_Measures`) with display folders, if they are not already in one. Check `powerbi/FinancialPerformance.SemanticModel` first.
-- Formatting audit: currency, percentage, date and number formats; slicer sizing and alignment. Requires visual checks in Power BI Desktop.
-- Validate PK/FK uniqueness, relationship cardinality and table grain against the source CSVs.
+- Open in Power BI Desktop and complete `docs/power_bi_build_notes.md` manual steps.
+- Re-run the Microsoft JSON schema and TMDL parser checks (they need downloads).
 
 ## Architecture decisions
 
-- Source of truth for the report is the committed PBIR/TMDL, with a generator under `pipeline/` that is checked for reproducibility by a test.
-- Line endings are normalized by `.gitattributes`, so byte-exact tests are portable across Windows and Linux.
+- Kimball star with two facts (`Fact Actuals`, `Fact Budget`) at month x cost center x region x account grain, sharing conformed dimensions. No bridge table is needed.
+- `powerbi/build_pbip.py` is the source of truth. Internal specs stay snake_case and are translated on output (`TABLE_NAMES`, `COLUMN_NAMES`, `model_dax`), so names live in one place. Renaming by hand in Desktop would be lost on regeneration.
+- `Dim Date` is a month-end calendar, not a daily one, so time measures filter on year and period rather than using built-in time intelligence.
 
 ## Files modified
 
-- `.gitattributes` (new), `AI_HANDOFF.md` (new). No pipeline or report logic changed.
+- `powerbi/build_pbip.py`, generated model and report files, `tests/test_powerbi_project.py`, `docs/` (DAX, report, build notes), `.gitattributes`, this file.
 
 ## Test results
 
-- Local: 103 passed, 10 skipped (`python -m pytest -q`, Windows, Python 3.12).
-- CI: to be confirmed after this push.
+- Local: 106 passed, 10 skipped (PostgreSQL-only; run in CI).
+- CI: check the latest run in the Actions tab.
 
 ## Known limitations
 
-- Visual formatting not verified in Power BI Desktop.
-- Synthetic / public data only.
+- Clipping, padding, typography and rendering are unverified. Synthetic data only.
 
-## Manual steps required
+## Learning notes
 
-1. Open `powerbi/FinancialPerformance.Report` via the `.pbip` in Power BI Desktop and refresh after the PostgreSQL load.
-2. Review any visual that shows raw column names and rename it in the field well.
+- **Conformed dimensions** let actuals and budget be compared without relating the facts to each other.
+- **Implicit vs explicit measures:** hiding amount columns forces one definition of each number.
+- **Format strings:** each comma after the digits in `$#,0,,"M"` divides by 1,000; pick the unit from the smallest value users must read.
+- **Interview questions:** Why two fact tables instead of one? What breaks if budget and actuals have different grain? Why is YoY blank with two years selected?
+- **Exercise:** add a `Fiscal Quarter` slicer and predict what `Revenue YTD` shows when Q2 is selected.
 
 ## Recommended next actions
 
-1. Apply the display-name and measures-table pattern from the Retail project, starting with the model review.
-2. Add a test that fails when visible columns use snake_case without a display mapping.
+1. Desktop verification of both projects.

@@ -3,9 +3,9 @@
   "name": "visual03",
   "position": {
     "x": 1048,
-    "y": 12,
+    "y": 8,
     "z": 3,
-    "height": 56,
+    "height": 68,
     "width": 208,
     "tabOrder": 3
   },
@@ -21,14 +21,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_cost_center"
+                      "Entity": "Dim Cost Center"
                     }
                   },
-                  "Property": "department"
+                  "Property": "Department"
                 }
               },
-              "queryRef": "dim_cost_center.department",
-              "nativeQueryRef": "department"
+              "queryRef": "Dim Cost Center.Department",
+              "nativeQueryRef": "Department"
             }
           ]
         }
@@ -48,6 +48,11 @@
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "finance-department",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

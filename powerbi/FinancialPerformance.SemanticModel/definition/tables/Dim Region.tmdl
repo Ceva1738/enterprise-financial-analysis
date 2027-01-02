@@ -1,4 +1,4 @@
-table dim_region
+table 'Dim Region'
 	lineageTag: 4be15894-7ea3-5e5d-9948-1f9a5bfb624c
 
 	column region_key
@@ -8,13 +8,13 @@ table dim_region
 		sourceColumn: region_key
 		lineageTag: 42413e11-60cd-5934-bcee-344a3cf0677a
 
-	column region_name
+	column Region
 		dataType: string
 		summarizeBy: none
 		sourceColumn: region_name
 		lineageTag: edb5c3d9-0c41-59c5-b407-ffbe8610c353
 
-	partition dim_region = m
+	partition 'Dim Region' = m
 		mode: import
 		source =
 			let

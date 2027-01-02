@@ -1,4 +1,4 @@
-table dim_cost_center
+table 'Dim Cost Center'
 	lineageTag: 67d66a9e-29c4-5389-b809-bec8732879f6
 
 	column cost_center_key
@@ -8,31 +8,31 @@ table dim_cost_center
 		sourceColumn: cost_center_key
 		lineageTag: ba0acd8b-1bda-5807-b04b-cbf1c28a1493
 
-	column cost_center_code
+	column 'Cost Center Code'
 		dataType: string
 		summarizeBy: none
 		sourceColumn: cost_center_code
 		lineageTag: 3a2687b9-a283-5ae2-9753-52439869c702
 
-	column cost_center_name
+	column 'Cost Center'
 		dataType: string
 		summarizeBy: none
 		sourceColumn: cost_center_name
 		lineageTag: 53192bbb-3b46-54f9-866c-02c9c52788a6
 
-	column department
+	column Department
 		dataType: string
 		summarizeBy: none
 		sourceColumn: department
 		lineageTag: bbd430a5-4ca8-5022-8732-ab7968694165
 
-	column business_unit
+	column 'Business Unit'
 		dataType: string
 		summarizeBy: none
 		sourceColumn: business_unit
 		lineageTag: 26a177f5-2c09-5164-85bd-9f3a8a277d7b
 
-	partition dim_cost_center = m
+	partition 'Dim Cost Center' = m
 		mode: import
 		source =
 			let

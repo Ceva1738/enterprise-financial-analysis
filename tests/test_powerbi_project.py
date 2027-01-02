@@ -29,6 +29,10 @@ COLUMNS = {
     table: {column for column, *_ in spec["columns"]}
     for table, spec in build_pbip.TABLES.items()
 }
+MODEL_COLUMNS = {
+    build_pbip.table_name(table): {build_pbip.column_name(table, column) for column in columns}
+    for table, columns in COLUMNS.items()
+}
 
 
 def _json_files():
@@ -60,8 +64,8 @@ def test_every_visual_field_exists_in_the_model():
         else:
             entity = field["Column"]["Expression"]["SourceRef"]["Entity"]
             prop = field["Column"]["Property"]
-            assert entity in COLUMNS, f"{visual_file}: unknown table {entity}"
-            assert prop in COLUMNS[entity], f"{visual_file}: unknown column {entity}[{prop}]"
+            assert entity in MODEL_COLUMNS, f"{visual_file}: unknown table {entity}"
+            assert prop in MODEL_COLUMNS[entity], f"{visual_file}: unknown column {entity}[{prop}]"
     assert checked > 0
 
 
@@ -158,3 +162,40 @@ def test_monthly_time_intelligence_preserves_selected_periods():
         assert "SelectedPeriods" in measures[name]
     assert "REMOVEFILTERS(dim_date)" in measures["Revenue YTD"]
     assert "CurrentYear" in measures["Revenue YTD"]
+
+
+def test_visible_columns_have_business_names():
+    for table, spec in build_pbip.TABLES.items():
+        assert "_" not in build_pbip.table_name(table)
+        for column, _type, _fmt, hidden, _sort in spec["columns"]:
+            if not hidden:
+                assert "_" not in build_pbip.column_name(table, column), (table, column)
+
+
+def test_generated_dax_uses_only_declared_model_names():
+    tables = POWERBI_DIR / f"{build_pbip.PROJECT}.SemanticModel" / "definition" / "tables"
+    text = (tables / "_Measures.tmdl").read_text(encoding="utf-8")
+    references = re.findall(r"'([^']+)'(?:\[([^\]]+)\])?", "\n".join(
+        line for line in text.splitlines() if line.startswith("\tmeasure ") and " = " in line
+    ).replace("\tmeasure ", ""))
+    checked = 0
+    for table, column in references:
+        if table in MEASURE_NAMES:
+            continue
+        assert table in MODEL_COLUMNS, table
+        if column:
+            assert column in MODEL_COLUMNS[table], (table, column)
+        checked += 1
+    assert checked > 0
+    assert not re.search(r"\b(?:dim|fact)_[a-z_]+\[", text)
+
+
+def test_layout_has_no_overlaps_and_slicers_are_uniform():
+    for page in build_pbip.PAGES:
+        boxes = [visual["pos"] for visual in page["visuals"]]
+        for i, (x, y, w, h) in enumerate(boxes):
+            assert x >= 0 and y >= 0 and x + w <= 1280 and y + h <= 720, (page["name"], boxes[i])
+            for ox, oy, ow, oh in boxes[i + 1:]:
+                assert not (x < ox + ow and ox < x + w and y < oy + oh and oy < y + h), (page["name"], boxes[i])
+        sizes = {visual["pos"][2:] for visual in page["visuals"] if visual["type"] == "slicer"}
+        assert sizes == {(208, 68)}, page["name"]
