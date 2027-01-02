@@ -12,7 +12,9 @@ Last updated: 2027-01-01.
 - Also fixed: title boxes showing scrollbars, a clipped budget table, double scaling on chart axes.
 - Power BI Desktop 2.161, data loaded from CSV exports: all 4 pages render and KPIs match FY2025 SQL values.
 
-**Still manual:** run `python scripts/deploy_local.py` against the real local server (it needs the user's passwords; not yet done), then refresh the committed `.pbip` in Desktop with the `finance_powerbi_reader` login. Slicer interaction and PDF export are also unchecked.
+**Real server:** deployed 2027-01-01 by the user with `scripts/deploy_local.py`: 24/24 checks, 118 tests passed, none skipped; existing databases preserved.
+
+**Still manual:** refresh the committed `.pbip` in Desktop with the `finance_powerbi_reader` login (the Power BI to PostgreSQL connection is unverified). Slicer interaction and PDF export are also unchecked.
 
 Verification method: a throwaway PostgreSQL 19 cluster (separate port, test passwords) for the deploy script, and `scripts/offline_preview.py` (CSV-backed copy of the project) for Desktop rendering. See `docs/deployment.md`.
 
