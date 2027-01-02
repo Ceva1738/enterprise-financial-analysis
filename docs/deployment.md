@@ -37,6 +37,7 @@ You are asked for the `postgres` password and to choose passwords for `finance_u
 | `Wrong password for PostgreSQL user` | Use the password chosen when PostgreSQL was installed. The script never stores it. |
 | `Cannot reach PostgreSQL` | Start the service (`Get-Service postgresql*`), or pass `--port`. |
 | Power BI says it cannot connect using encryption | A local server has no TLS. Choose **OK** to connect unencrypted (localhost only). |
+| `The key didn't match any rows in the table` on every query | Power BI signed in as a user that cannot see these tables, often one saved earlier for `localhost`. File > Options and settings > Data source settings > select the PostgreSQL source > **Clear permissions**, then Refresh and sign in with **Database** as `finance_powerbi_reader`. |
 | Power BI rejects the password | File > Options and settings > Data source settings > Edit permissions, then re-enter it. |
 | Forgot a database user password | Run the script again with `--reset-passwords`. |
 
