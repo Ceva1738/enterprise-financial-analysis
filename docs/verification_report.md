@@ -20,6 +20,8 @@ The 20 analytical measures retain their numeric definitions. Hidden card labels 
 
 ## Checks and limitations
 
+[GitHub Actions for c5086b1](https://github.com/Ceva1738/enterprise-financial-analysis/actions/runs/53254792868) passed 124 tests with no skips and 23 of 23 deployment checks on an isolated PostgreSQL service. This includes the ten database tests skipped on the local machine.
+
 - 114 passed locally, 10 database integration checks skipped.
 - The ten local skips are seven pipeline tests and three reconciliation tests. They need a writable disposable database. The local run left DATABASE_URL unset to protect deployed project tables. For an independent rerun use an isolated finance_portfolio_test database and run python -m pytest -q -rs. The GitHub Actions job uses its own PostgreSQL service.
 - Reviewed all 4 page layouts and the native PDF at the default filters. Table scrollbars restrict static exports to visible rows. Interactive testing covered the documented selections, not every possible combination.

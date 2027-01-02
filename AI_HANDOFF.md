@@ -14,9 +14,11 @@ Local tests — 114 passed locally, 10 database integration checks skipped. The 
 
 [Verification report](docs/verification_report.md) · [CI history](https://github.com/Ceva1738/enterprise-financial-analysis/actions)
 
+[GitHub Actions for c5086b1](https://github.com/Ceva1738/enterprise-financial-analysis/actions/runs/53254792868) passed 124 tests with no skips and 23 of 23 deployment checks on an isolated PostgreSQL service. This includes the ten database tests skipped on the local machine.
+
 Next steps
 
-1. Check the hosted workflow for the exact commit under review. Keep local and hosted test counts separate.
+1. For subsequent changes, check the run associated with the new commit before updating the evidence.
 2. After any model change, refresh once, wait for completion, save, reopen and compare the counts above before refreshing again.
 3. Repeat the first-year and 2025 slicer checks and replace the PDF and screenshots if report output changes.
 

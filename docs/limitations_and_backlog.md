@@ -34,11 +34,9 @@
 
 Ordered roughly by value to a portfolio reader. Nothing here is required for the current release.
 
-1. Open the report in Power BI Desktop, refresh it, and fix any issues found. Then export PDF screenshots.
-2. Verify the authored variance colors in Desktop; consider button navigation between pages.
-3. Add an "Expense Contribution %" measure and a "Revenue Budget Variance" measure (both were cut to stay within 20).
-4. Incremental loading using a source change key, with a test that re-running a changed extract updates only changed rows.
-5. A reject-review workflow: a table of rejected rows with a status and a reason, loaded from the rejects file.
-6. Budget forecasting with a simple, explainable method (for example, trailing-average or linear trend), clearly labeled as a forecast.
-7. Scheduled pipeline runs with GitHub Actions and a cron trigger, using a throwaway database.
-8. Row-level security in the semantic model, by department.
+1. Add an "Expense Contribution %" measure and a "Revenue Budget Variance" measure (both were cut to stay within 20).
+2. Incremental loading using a source change key, with a test that re-running a changed extract updates only changed rows.
+3. A reject-review workflow: a table of rejected rows with a status and a reason, loaded from the rejects file.
+4. Budget forecasting with a simple, explainable method (for example, trailing-average or linear trend), clearly labeled as a forecast.
+5. Scheduled pipeline runs with GitHub Actions and a cron trigger, using a throwaway database.
+6. Row-level security in the semantic model, by department.

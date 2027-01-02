@@ -13,6 +13,8 @@ A portfolio case study that turns a **synthetic** enterprise financial dataset i
 
 Power BI Desktop refreshed the PostgreSQL model and retained the populated results after saving, closing and reopening. A fresh checkout requires a local refresh.
 
+[GitHub Actions for c5086b1](https://github.com/Ceva1738/enterprise-financial-analysis/actions/runs/53254792868) passed 124 tests with no skips and 23 of 23 deployment checks on an isolated PostgreSQL service. This includes the ten database tests skipped on the local machine.
+
 ## 1. Project overview
 
 Synthetic general-ledger actuals and an annual plan are generated with a fixed seed, validated, standardized, and loaded into a PostgreSQL star schema. SQL views combine actuals and budgets. A Power BI model reads the warehouse and reports financial performance across four pages.
