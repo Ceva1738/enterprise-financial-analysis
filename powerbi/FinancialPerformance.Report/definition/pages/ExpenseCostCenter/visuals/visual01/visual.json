@@ -3,10 +3,10 @@
   "name": "visual01",
   "position": {
     "x": 24,
-    "y": 12,
+    "y": 8,
     "z": 1,
-    "height": 40,
-    "width": 800,
+    "height": 68,
+    "width": 796,
     "tabOrder": 1
   },
   "visual": {

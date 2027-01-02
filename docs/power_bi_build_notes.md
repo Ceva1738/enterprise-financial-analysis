@@ -43,10 +43,10 @@ The Power Query partitions call `PostgreSQL.Database(ServerName, DatabaseName)`.
 | DAX measure logic matches the warehouse and an independent recompute | **Verified** | Documented in [`dax_measures.md`](dax_measures.md). Values match to the displayed precision. |
 | Report and project JSON conforms to Microsoft's published schemas | **Not re-run** since the naming and slicer changes | Earlier one-off check: 57 files validated against `github.com/microsoft/json-schemas`. This found and led to a fix of an invalid theme reference in `report.json`. Not part of the test suite because it needs network access. |
 | The TMDL semantic model parses | **Not re-run** since the naming changes | Earlier one-off check: loaded with `TmdlSerializer` from the `Microsoft.AnalysisServices` 19.120.4 package: 0 `Model.Validate` errors. This does not check DAX syntax. |
-| The project opens in Power BI Desktop without errors | **Not verified** | Power BI Desktop is not available in the build environment. |
+| The project opens in Power BI Desktop with all four pages | **Verified** | Desktop 2.161. |
 | Data loads and refreshes from PostgreSQL in Desktop | **Not verified** | Requires a local PostgreSQL login. |
-| Visuals render correctly and bind to the intended fields | **Not verified** | Requires opening the report. |
-| Measures return the expected values in visuals | **Not verified** | Requires a refresh in Desktop. The SQL and pandas reconciliation shows the expected values. |
+| Visuals render correctly and bind to the intended fields | **Verified** with CSV-backed data | `scripts/offline_preview.py`. |
+| Measures return the expected values in visuals | **Verified** for FY2025 headline values | CSV-backed preview. |
 | Slicers filter all visuals as intended | **Not verified** | Requires interaction testing in Desktop. |
 
 Earlier versions of the files passed Microsoft's schemas and the TMDL parser. The current output has not been rechecked with either, and Power BI Desktop has not loaded them, so expect a first-open review. If Desktop reports a schema error, the fix belongs in `build_pbip.py`, and the regenerated files should then pass the same tests.

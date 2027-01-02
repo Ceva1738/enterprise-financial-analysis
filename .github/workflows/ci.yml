@@ -47,3 +47,10 @@ jobs:
 
       - name: Run the ETL pipeline end to end
         run: python -m pipeline.run_pipeline
+
+      - name: Deploy, grant and verify with the local deployment script
+        env:
+          PGADMINPASSWORD: ci_only_password
+          FINANCE_DB_PASSWORD: ci_only_password
+          POWERBI_READER_PASSWORD: ci_only_reader
+        run: python scripts/deploy_local.py --admin-user finance_user --skip-tests

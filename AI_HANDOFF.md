@@ -2,6 +2,20 @@
 
 Last updated: 2027-01-01.
 
+
+## Update: deployment and Desktop verification (latest; supersedes older notes below)
+
+- Added `scripts/deploy_local.py`, `pg_admin.py`, `offline_preview.py`, `sql/04_grant_powerbi_reader.sql`, `docs/deployment.md` and a CI deploy step.
+- Throwaway cluster: 24/24 checks passed, 117 tests, none skipped; re-run safe.
+- **Missing pages root cause:** `definition.pbir` declared version 1.0, so Desktop ignored `definition/pages` and showed one blank page. Now 4.0, with a regression test.
+- **Currency formats were wrong:** `$#,0.0,,"M"` printed `,,` and did not scale; the `K` format showed values 1,000x too large. Fixed, with a regression test.
+- Also fixed: title boxes showing scrollbars, a clipped budget table, double scaling on chart axes.
+- Power BI Desktop 2.161, data loaded from CSV exports: all 4 pages render and KPIs match FY2025 SQL values.
+
+**Still manual:** run `python scripts/deploy_local.py` against the real local server (it needs the user's passwords; not yet done), then refresh the committed `.pbip` in Desktop with the `finance_powerbi_reader` login. Slicer interaction and PDF export are also unchecked.
+
+Verification method: a throwaway PostgreSQL 19 cluster (separate port, test passwords) for the deploy script, and `scripts/offline_preview.py` (CSV-backed copy of the project) for Desktop rendering. See `docs/deployment.md`.
+
 ## Current project status
 
 - Python ETL (`pipeline/`), validation, PostgreSQL load, Power BI PBIP project (4 pages, 45 visuals, 20 measures, 8 relationships) and CI.

@@ -4,6 +4,9 @@ A portfolio case study that turns a **synthetic** enterprise financial dataset i
 
 > **All data is synthetic.** Business units, cost centers, and amounts are fictional and do not describe any real organization. This is an independent portfolio project, not a client engagement or production system.
 
+
+> **Deploy and verify locally:** `python scripts/deploy_local.py`. See [deployment](docs/deployment.md).
+
 ## 1. Project overview
 
 Synthetic general-ledger actuals and an annual plan are generated with a fixed seed, validated, standardized, and loaded into a PostgreSQL star schema. SQL views combine actuals and budgets. A Power BI model reads the warehouse and reports financial performance across four pages.

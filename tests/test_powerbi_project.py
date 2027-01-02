@@ -199,3 +199,17 @@ def test_layout_has_no_overlaps_and_slicers_are_uniform():
                 assert not (x < ox + ow and ox < x + w and y < oy + oh and oy < y + h), (page["name"], boxes[i])
         sizes = {visual["pos"][2:] for visual in page["visuals"] if visual["type"] == "slicer"}
         assert sizes == {(208, 68)}, page["name"]
+
+
+def test_definition_pbir_selects_the_enhanced_report_format():
+    """Regression: version 1.0 made Desktop ignore every authored page."""
+    report_dir = POWERBI_DIR / f"{build_pbip.PROJECT}.Report"
+    pbir = json.loads((report_dir / "definition.pbir").read_text(encoding="utf-8"))
+    assert float(pbir["version"]) >= 4.0
+    assert (report_dir / "definition" / "pages" / "pages.json").is_file()
+
+
+def test_scaling_commas_sit_before_the_decimal_point():
+    """Regression: '#,0.0,,' rendered in Desktop as a literal ',,' with unscaled values."""
+    for name, _expression, fmt, *_ in build_pbip.MEASURES:
+        assert not re.search(r"\.0+,", fmt), (name, fmt)

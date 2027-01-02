@@ -37,8 +37,10 @@ THEME_FILE = "FinancialPerformanceTheme.json"
 # ---------------------------------------------------------------------------
 # Number formats (consistent across all measures)
 # ---------------------------------------------------------------------------
-FMT_CURRENCY_M = '$#,0.0,,"M";($#,0.0,,"M");$0.0"M"'  # millions, negatives in parentheses
-FMT_CURRENCY_K = '$#,##0,"K";($#,##0,"K");$0"K"'  # thousands, for small variances
+# Scaling commas must sit immediately before the decimal point; after the decimals Power BI
+# prints them literally and does not scale.
+FMT_CURRENCY_M = '$#,0,,.0"M";($#,0,,.0"M");$0.0"M"'  # millions, negatives in parentheses
+FMT_CURRENCY_K = '$#,0,.0"K";($#,0,.0"K");$0.0"K"'  # thousands, for small variances
 FMT_PERCENT = "0.0%;(0.0%);0.0%"
 
 # ---------------------------------------------------------------------------
@@ -233,7 +235,7 @@ PAGES = [
         "name": "ExecutiveOverview",
         "display": "Executive Overview",
         "visuals": [
-            {"type": "textbox", "title": "Executive Financial Overview", "pos": (24, 12, 800, 40),
+            {"type": "textbox", "title": "Executive Financial Overview", "pos": (24, 8, 796, 68),
              "text": True},
             {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
             {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_REGION]},
@@ -256,7 +258,7 @@ PAGES = [
         "name": "BudgetVariance",
         "display": "Budget & Variance",
         "visuals": [
-            {"type": "textbox", "title": "Budget & Variance Analysis", "pos": (24, 12, 800, 40), "text": True},
+            {"type": "textbox", "title": "Budget & Variance Analysis", "pos": (24, 8, 796, 68), "text": True},
             {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
             {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_DEPARTMENT]},
             {"type": "card", "title": "Expense Budget", "pos": (24, 80, 232, 96), "fields": [M + "Expense Budget"]},
@@ -270,10 +272,10 @@ PAGES = [
             {"type": "waterfallChart", "title": "Expense variance walk by department (favorable +)", "pos": (660, 196, 596, 250),
              "roles": {"Category": [("dim_cost_center", "department")],
                        "Y": [M + "Expense Budget Variance"]}},
-            {"type": "lineChart", "title": "Monthly expense budget vs actual", "pos": (24, 462, 620, 234),
+            {"type": "lineChart", "title": "Monthly expense budget vs actual", "pos": (24, 462, 528, 234),
              "roles": {"Category": [("dim_date", "full_date")],
                        "Y": [M + "Expense Budget", M + "Total Expenses"]}},
-            {"type": "tableEx", "title": "Cost center budget performance", "pos": (660, 462, 596, 234),
+            {"type": "tableEx", "title": "Cost center budget performance", "pos": (564, 462, 692, 234),
              "roles": {"Values": [("dim_cost_center", "cost_center_name"), M + "Expense Budget",
                                   M + "Total Expenses", M + "Expense Budget Variance",
                                   M + "Budget Utilization %"]}},
@@ -283,7 +285,7 @@ PAGES = [
         "name": "RevenueProfitability",
         "display": "Revenue & Profitability",
         "visuals": [
-            {"type": "textbox", "title": "Revenue & Profitability Analysis", "pos": (24, 12, 800, 40), "text": True},
+            {"type": "textbox", "title": "Revenue & Profitability Analysis", "pos": (24, 8, 796, 68), "text": True},
             {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
             {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_BU]},
             {"type": "card", "title": "Total Revenue", "pos": (24, 80, 300, 96), "fields": [M + "Total Revenue"]},
@@ -308,7 +310,7 @@ PAGES = [
         "name": "ExpenseCostCenter",
         "display": "Expense & Cost Center",
         "visuals": [
-            {"type": "textbox", "title": "Expense & Cost Center Analysis", "pos": (24, 12, 800, 40), "text": True},
+            {"type": "textbox", "title": "Expense & Cost Center Analysis", "pos": (24, 8, 796, 68), "text": True},
             {"type": "slicer", "pos": (828, 8, 208, 68), "fields": [SLICER_YEAR]},
             {"type": "slicer", "pos": (1048, 8, 208, 68), "fields": [SLICER_BU]},
             {"type": "card", "title": "Total Expenses", "pos": (24, 80, 300, 96), "fields": [M + "Total Expenses"]},
@@ -581,6 +583,10 @@ def visual_json(index: int, spec: dict) -> dict:
                 "categoryLabels": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}],
                 "labels": [{"properties": {"labelDisplayUnits": {"expr": {"Literal": {"Value": "1D"}}}}}],
             }
+        elif spec["type"] != "tableEx":
+            # Format strings already scale to millions; stop Desktop scaling axes a second time.
+            none = [{"properties": {"labelDisplayUnits": {"expr": {"Literal": {"Value": "1D"}}}}}]
+            visual["objects"] = {"valueAxis": none, "labels": none}
         if spec["type"] == "tableEx":
             rules = []
             for field in roles.get("Values", []):
@@ -615,8 +621,10 @@ def visual_json(index: int, spec: dict) -> dict:
 def write_report() -> None:
     write_json(REPORT_DIR / ".platform", platform_file("Report", PROJECT))
     write_json(REPORT_DIR / "definition.pbir", {
-        "$schema": f"{SCHEMA_BASE}/item/report/definitionProperties/1.0.0/schema.json",
-        "version": "1.0",
+        # Version 4.0 or later tells Desktop to read the definition/ folder (PBIR). With 1.0 it
+        # looks for a legacy report.json beside this file and opens one blank page.
+        "$schema": f"{SCHEMA_BASE}/item/report/definitionProperties/2.0.0/schema.json",
+        "version": "4.0",
         "datasetReference": {"byPath": {"path": f"../{PROJECT}.SemanticModel"}},
     })
     definition = REPORT_DIR / "definition"

@@ -11,7 +11,7 @@ All figures are **synthetic**. The reconciled values in the last section come fr
 | Amounts | Stored as positive numbers. The account category decides whether a value is revenue or a cost. |
 | Favorable variance | Positive means favorable. Revenue: actual minus budget. Expenses: budget minus actual. |
 | Division by zero | Ratios use `DIVIDE`, which returns blank instead of an error. |
-| Currency format | `$#,0.0,,"M"` (millions, negatives in parentheses). Expense Budget Variance uses thousands (`$#,0,"K"`) so small cost-center variances do not display as `$0.0M`. |
+| Currency format | `$#,0,,.0"M"` (millions, negatives in parentheses). Expense Budget Variance uses thousands (`$#,0,.0"K"`) so small cost-center variances do not display as `$0.0M`. |
 | Percent format | `0.0%;(0.0%);0.0%`. |
 | Time intelligence | Prior-year and YTD measures need a single fiscal year in context. Otherwise they return blank. |
 | Relationships | Every relationship is one-to-many and single-direction, filtering from dimension to fact. No bidirectional filters, so budget values cannot leak through a second path. |

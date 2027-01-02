@@ -31,7 +31,7 @@ table 'Fact Budget'
 
 	column budget_amount
 		dataType: decimal
-		formatString: $#,0.0,,"M";($#,0.0,,"M");$0.0"M"
+		formatString: $#,0,,.0"M";($#,0,,.0"M");$0.0"M"
 		isHidden
 		summarizeBy: none
 		sourceColumn: budget_amount
