@@ -1,4 +1,4 @@
-table 'Dim Cost Center'
+table dimCostCenter
 	lineageTag: 67d66a9e-29c4-5389-b809-bec8732879f6
 
 	column cost_center_key
@@ -32,7 +32,7 @@ table 'Dim Cost Center'
 		sourceColumn: business_unit
 		lineageTag: 26a177f5-2c09-5164-85bd-9f3a8a277d7b
 
-	partition 'Dim Cost Center' = m
+	partition dimCostCenter = m
 		mode: import
 		source =
 			let

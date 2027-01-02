@@ -1,48 +1,48 @@
-table 'Fact Budget'
-	lineageTag: f9884f3a-3131-588b-819e-51234d4073ac
+table factActuals
+	lineageTag: 0abcbecb-b53e-5511-9966-58f49180602c
 
 	column date_key
 		dataType: int64
 		isHidden
 		summarizeBy: none
 		sourceColumn: date_key
-		lineageTag: 473ac433-7392-5ed5-a406-eff7fb33a62e
+		lineageTag: d7acb806-fbca-5e09-84f7-859bb9af6a6d
 
 	column cost_center_key
 		dataType: int64
 		isHidden
 		summarizeBy: none
 		sourceColumn: cost_center_key
-		lineageTag: bf888f9f-d15f-52f5-8f10-2e50938a91d7
+		lineageTag: 004728fa-7b00-5f0e-842e-14afaf0193d3
 
 	column region_key
 		dataType: int64
 		isHidden
 		summarizeBy: none
 		sourceColumn: region_key
-		lineageTag: e558d709-1e86-50dd-a916-770730862743
+		lineageTag: f3419ef7-077c-5620-8b8c-44fe79224795
 
 	column account_key
 		dataType: int64
 		isHidden
 		summarizeBy: none
 		sourceColumn: account_key
-		lineageTag: bd817240-4512-503b-b0f3-dd5a674dee94
+		lineageTag: ea3fe503-268a-57b9-9845-a65b0691c200
 
-	column budget_amount
+	column amount
 		dataType: decimal
 		formatString: $#,0,,.0"M";($#,0,,.0"M");$0.0"M"
 		isHidden
 		summarizeBy: none
-		sourceColumn: budget_amount
-		lineageTag: e302bcbd-22c2-5a70-ab36-bb774d34a77a
+		sourceColumn: amount
+		lineageTag: 9668aad5-d6a7-5630-89b0-118bf1770bb7
 
-	partition 'Fact Budget' = m
+	partition factActuals = m
 		mode: import
 		source =
 			let
 				Source = PostgreSQL.Database(ServerName, DatabaseName),
-				Data = Source{[Schema = "public", Item = "fact_budget"]}[Data]
+				Data = Source{[Schema = "public", Item = "fact_actuals"]}[Data]
 			in
 				Data
 

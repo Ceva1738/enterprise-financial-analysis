@@ -3,6 +3,10 @@
 Last updated: 2027-01-01.
 
 
+## Naming: semantic model tables
+
+Tables are camelCase with a role prefix (`dimDate`, `factSales` or `factActuals`), as the user asked; `_Measures` is unchanged. Columns keep business display names and PostgreSQL stays snake_case. Checked in Desktop 2.161 with a CSV-backed copy: the model loads, refreshes and returns the expected 2025 totals (queried through the local engine; pages not visually re-checked).
+
 ## Update: deployment and Desktop verification (latest; supersedes older notes below)
 
 - Added `scripts/deploy_local.py`, `pg_admin.py`, `offline_preview.py`, `sql/04_grant_powerbi_reader.sql`, `docs/deployment.md` and a CI deploy step.
@@ -41,9 +45,9 @@ Verification method: a throwaway PostgreSQL 19 cluster (separate port, test pass
 
 ## Architecture decisions
 
-- Kimball star with two facts (`Fact Actuals`, `Fact Budget`) at month x cost center x region x account grain, sharing conformed dimensions. No bridge table is needed.
+- Kimball star with two facts (`factActuals`, `factBudget`) at month x cost center x region x account grain, sharing conformed dimensions. No bridge table is needed.
 - `powerbi/build_pbip.py` is the source of truth. Internal specs stay snake_case and are translated on output (`TABLE_NAMES`, `COLUMN_NAMES`, `model_dax`), so names live in one place. Renaming by hand in Desktop would be lost on regeneration.
-- `Dim Date` is a month-end calendar, not a daily one, so time measures filter on year and period rather than using built-in time intelligence.
+- `dimDate` is a month-end calendar, not a daily one, so time measures filter on year and period rather than using built-in time intelligence.
 
 ## Files modified
 

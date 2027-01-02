@@ -9,12 +9,12 @@ model Model
 
 	annotation __PBI_TimeIntelligenceEnabled = 0
 
-ref table 'Dim Date'
-ref table 'Dim Cost Center'
-ref table 'Dim Account'
-ref table 'Dim Region'
-ref table 'Fact Actuals'
-ref table 'Fact Budget'
+ref table dimDate
+ref table dimCostCenter
+ref table dimAccount
+ref table dimRegion
+ref table factActuals
+ref table factBudget
 ref table _Measures
 
 ref expression ServerName

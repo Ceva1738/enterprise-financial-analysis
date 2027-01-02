@@ -1,31 +1,31 @@
 relationship fact_actuals_dim_date_date_key
-	fromColumn: 'Fact Actuals'.date_key
-	toColumn: 'Dim Date'.date_key
+	fromColumn: factActuals.date_key
+	toColumn: dimDate.date_key
 
 relationship fact_actuals_dim_cost_center_cost_center_key
-	fromColumn: 'Fact Actuals'.cost_center_key
-	toColumn: 'Dim Cost Center'.cost_center_key
+	fromColumn: factActuals.cost_center_key
+	toColumn: dimCostCenter.cost_center_key
 
 relationship fact_actuals_dim_region_region_key
-	fromColumn: 'Fact Actuals'.region_key
-	toColumn: 'Dim Region'.region_key
+	fromColumn: factActuals.region_key
+	toColumn: dimRegion.region_key
 
 relationship fact_actuals_dim_account_account_key
-	fromColumn: 'Fact Actuals'.account_key
-	toColumn: 'Dim Account'.account_key
+	fromColumn: factActuals.account_key
+	toColumn: dimAccount.account_key
 
 relationship fact_budget_dim_date_date_key
-	fromColumn: 'Fact Budget'.date_key
-	toColumn: 'Dim Date'.date_key
+	fromColumn: factBudget.date_key
+	toColumn: dimDate.date_key
 
 relationship fact_budget_dim_cost_center_cost_center_key
-	fromColumn: 'Fact Budget'.cost_center_key
-	toColumn: 'Dim Cost Center'.cost_center_key
+	fromColumn: factBudget.cost_center_key
+	toColumn: dimCostCenter.cost_center_key
 
 relationship fact_budget_dim_region_region_key
-	fromColumn: 'Fact Budget'.region_key
-	toColumn: 'Dim Region'.region_key
+	fromColumn: factBudget.region_key
+	toColumn: dimRegion.region_key
 
 relationship fact_budget_dim_account_account_key
-	fromColumn: 'Fact Budget'.account_key
-	toColumn: 'Dim Account'.account_key
+	fromColumn: factBudget.account_key
+	toColumn: dimAccount.account_key

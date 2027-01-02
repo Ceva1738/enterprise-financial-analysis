@@ -21,13 +21,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Dim Date"
+                      "Entity": "dimDate"
                     }
                   },
                   "Property": "Month Ending"
                 }
               },
-              "queryRef": "Dim Date.Month Ending",
+              "queryRef": "dimDate.Month Ending",
               "nativeQueryRef": "Month Ending"
             }
           ]

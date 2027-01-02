@@ -1,4 +1,4 @@
-table 'Dim Account'
+table dimAccount
 	lineageTag: a76b085c-260e-567a-aee5-4d1d18ba870e
 
 	column account_key
@@ -20,7 +20,7 @@ table 'Dim Account'
 		sourceColumn: account_category
 		lineageTag: 3638993e-733e-5a89-9a4c-1d27ce6a3599
 
-	partition 'Dim Account' = m
+	partition dimAccount = m
 		mode: import
 		source =
 			let

@@ -21,13 +21,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Dim Account"
+                      "Entity": "dimAccount"
                     }
                   },
                   "Property": "Account"
                 }
               },
-              "queryRef": "Dim Account.Account",
+              "queryRef": "dimAccount.Account",
               "nativeQueryRef": "Account"
             }
           ]

@@ -49,8 +49,8 @@ FMT_PERCENT = "0.0%;(0.0%);0.0%"
 # their database names.
 # ---------------------------------------------------------------------------
 TABLE_NAMES = {
-    "dim_date": "Dim Date", "dim_cost_center": "Dim Cost Center", "dim_account": "Dim Account",
-    "dim_region": "Dim Region", "fact_actuals": "Fact Actuals", "fact_budget": "Fact Budget",
+    "dim_date": "dimDate", "dim_cost_center": "dimCostCenter", "dim_account": "dimAccount",
+    "dim_region": "dimRegion", "fact_actuals": "factActuals", "fact_budget": "factBudget",
 }
 COLUMN_NAMES = {
     ("dim_date", "full_date"): "Month Ending", ("dim_date", "fiscal_year"): "Fiscal Year",

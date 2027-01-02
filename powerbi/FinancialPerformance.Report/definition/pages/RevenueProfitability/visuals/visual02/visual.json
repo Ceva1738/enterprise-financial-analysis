@@ -21,13 +21,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Dim Date"
+                      "Entity": "dimDate"
                     }
                   },
                   "Property": "Fiscal Year"
                 }
               },
-              "queryRef": "Dim Date.Fiscal Year",
+              "queryRef": "dimDate.Fiscal Year",
               "nativeQueryRef": "Fiscal Year"
             }
           ]
@@ -57,7 +57,7 @@
                 "From": [
                   {
                     "Name": "d",
-                    "Entity": "Dim Date",
+                    "Entity": "dimDate",
                     "Type": 0
                   }
                 ],

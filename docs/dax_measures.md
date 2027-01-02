@@ -22,7 +22,7 @@ All figures are **synthetic**. The reconciled values in the last section come fr
 
 | Measure | Logic | Business purpose |
 |---|---|---|
-| Total Revenue | `CALCULATE(SUM('Fact Actuals'[amount]), KEEPFILTERS('Dim Account'[Account Category] = "Revenue"))` | Headline revenue for the current filters. |
+| Total Revenue | `CALCULATE(SUM('factActuals'[amount]), KEEPFILTERS('dimAccount'[Account Category] = "Revenue"))` | Headline revenue for the current filters. |
 | Cost of Goods Sold | Same pattern, category = "Cost of Goods Sold" | Direct cost of delivering products and services. |
 | Operating Expenses | Same pattern, category = "Operating Expense" | Overhead: salaries, marketing, software, facilities, travel. |
 | Total Expenses | `[Cost of Goods Sold] + [Operating Expenses]` | All actual spending. This is the actual side of every budget comparison. |
@@ -35,8 +35,8 @@ All figures are **synthetic**. The reconciled values in the last section come fr
 
 | Measure | Logic | Business purpose |
 |---|---|---|
-| Revenue Budget | `CALCULATE(SUM('Fact Budget'[budget_amount]), KEEPFILTERS('Dim Account'[Account Category] = "Revenue"))` | Revenue target. |
-| Expense Budget | `CALCULATE(SUM('Fact Budget'[budget_amount]), KEEPFILTERS('Dim Account'[Account Category] <> "Revenue"))` | Cost budget: cost of goods sold plus operating expenses. |
+| Revenue Budget | `CALCULATE(SUM('factBudget'[budget_amount]), KEEPFILTERS('dimAccount'[Account Category] = "Revenue"))` | Revenue target. |
+| Expense Budget | `CALCULATE(SUM('factBudget'[budget_amount]), KEEPFILTERS('dimAccount'[Account Category] <> "Revenue"))` | Cost budget: cost of goods sold plus operating expenses. |
 | Expense Budget Variance | `[Expense Budget] - [Total Expenses]` | Dollars under (positive) or over (negative) budget. |
 | Expense Budget Variance % | `DIVIDE([Expense Budget Variance], [Expense Budget])` | Variance scaled by budget size, so departments of different sizes compare fairly. |
 | Budget Utilization % | `DIVIDE([Total Expenses], [Expense Budget])` | Spend as a share of budget. Above 100% means overspent. |
@@ -58,7 +58,7 @@ The data has one row per fiscal month-end, not one row per day. Built-in functio
 
 | Measure | Logic | Business purpose |
 |---|---|---|
-| Revenue Contribution % | `DIVIDE([Total Revenue], CALCULATE([Total Revenue], REMOVEFILTERS('Dim Cost Center')))` | Each business unit's share of company revenue. The denominator removes the business-unit filter but keeps the other filters. |
+| Revenue Contribution % | `DIVIDE([Total Revenue], CALCULATE([Total Revenue], REMOVEFILTERS('dimCostCenter')))` | Each business unit's share of company revenue. The denominator removes the business-unit filter but keeps the other filters. |
 
 Twenty measures are implemented. The original brief listed an "Expense Contribution %" and a "Revenue Budget Variance". They are left out to stay within the 15 to 20 target. The expense share can be added in one line in `build_pbip.py`.
 
@@ -82,7 +82,7 @@ Reconciliation tests live in `tests/test_reconciliation.py`. They cover annual r
 
 - Keys on the fact and dimension tables are hidden, so report authors see names, not surrogate IDs.
 - `Month` is sorted by the hidden `fiscal_period` column, so months display January to December rather than alphabetically.
-- Tables and visible columns use business names (`Dim Account`, `Account Category`); `sourceColumn` keeps the PostgreSQL snake_case name.
+- Tables and visible columns use business names (`dimAccount`, `Account Category`); `sourceColumn` keeps the PostgreSQL snake_case name.
 - Fact amount columns are hidden and implicit measures are discouraged, so reports use the defined measures.
 - Every measure has a `///` description in the TMDL, which Power BI shows as a tooltip.
 

@@ -21,13 +21,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Dim Cost Center"
+                      "Entity": "dimCostCenter"
                     }
                   },
                   "Property": "Department"
                 }
               },
-              "queryRef": "Dim Cost Center.Department",
+              "queryRef": "dimCostCenter.Department",
               "nativeQueryRef": "Department"
             }
           ]

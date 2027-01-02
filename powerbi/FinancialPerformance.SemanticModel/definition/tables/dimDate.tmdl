@@ -1,4 +1,4 @@
-table 'Dim Date'
+table dimDate
 	dataCategory: Time
 	lineageTag: e48b97df-9c04-5826-b0ad-72c45faefc9a
 
@@ -45,7 +45,7 @@ table 'Dim Date'
 		sourceColumn: fiscal_quarter
 		lineageTag: 63d5abb6-d968-5bb9-9aae-a7df9231aed4
 
-	partition 'Dim Date' = m
+	partition dimDate = m
 		mode: import
 		source =
 			let
